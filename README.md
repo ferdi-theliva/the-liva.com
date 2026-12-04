@@ -28,6 +28,12 @@ The Liva tanıtım sitesi. Saf HTML/CSS/JS, GitHub Pages ile yayınlanır.
 - Bannerlar: `assets/img/banners/` (TR) ve `assets/img/banners/en/` (diğer diller)
 - Alan adı: `CNAME`
 
+## Blog (yalnızca Türkçe)
+
+- Yazılar `content/blog-tr.mjs` içinde. Yeni yazı için `POSTS` listesine bir nesne ekleyin, sonra `node tools/build.mjs`.
+- Adresler: `/blog/` ve `/blog/<slug>/`. Yazılar sitemap'e, ilgili ürün sayfalarına ("İlgili yazılar") ve menüye otomatik eklenir; her yazıda BlogPosting (Article) yapısal verisi vardır.
+- Kozmetik mevzuatı: "tedavi eder, iyileştirir" gibi tıbbi iddialar yerine "görünümünü destekler, yardımcı olur" kullanın.
+
 ## SEO
 
 - Sayfa başlıkları ve meta açıklamaları: `content/seo.mjs` (başlık ~60, açıklama ~155 karakter). Burada olmayan sayfa otomatik başlık alır.

@@ -9,13 +9,14 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { SITE, EMAIL, INSTAGRAM, LANGS, PRODUCTS, BANNERS, FAQ_PRODUCTS, GSC_VERIFICATION } from "../content/shared.mjs";
 import SEO from "../content/seo.mjs";
+import { BLOG, POSTS } from "../content/blog-tr.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const LANG_CODES = Object.keys(LANGS);
 const C = {};
 for (const l of LANG_CODES) C[l] = (await import(`../content/${l}.mjs`)).default;
 
-const ASSET_VERSION = "5";
+const ASSET_VERSION = "6";
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /* ---------- Addresses ---------- */
@@ -25,6 +26,9 @@ function url(lang, key) {
   if (key === "faq") return `${L.prefix}${L.faq}/`;
   if (key === "routine") return `${L.prefix}${L.routine}/`;
   if (key.startsWith("product:")) return `${L.prefix}${L.product}/${key.slice(8)}/`;
+  // Blog yalnızca Türkçe.
+  if (key === "blog") return `${L.prefix}blog/`;
+  if (key.startsWith("post:")) return `${L.prefix}blog/${key.slice(5)}/`;
   throw new Error("Unknown page " + key);
 }
 const homeAnchor = (lang, a) => `${LANGS[lang].prefix}#${LANGS[lang].anchors[a]}`;
@@ -67,29 +71,32 @@ const FONT_BASE = "family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Montse
 const FONT_EXTRA = { ar: "&family=Noto+Sans+Arabic:wght@400;500;600", ru: "&family=Lora:wght@400;500&family=Noto+Sans:wght@400;500" };
 
 /* ---------- Layout ---------- */
-function layout(lang, key, { title, description, body, jsonld = [], ogImage, ogImageAlt, ogType = "website", current, preload = "" }) {
+function layout(lang, key, { title, description, body, jsonld = [], ogImage, ogImageAlt, ogType = "website", current, preload = "", langs = LANG_CODES, extraHead = "" }) {
   const L = LANGS[lang];
   const T = C[lang].ui;
   const canonical = SITE + url(lang, key);
-  const alternates = LANG_CODES.map((l) => `  <link rel="alternate" hreflang="${l}" href="${SITE}${url(l, key)}">`).join("\n")
+  // langs: bu sayfanın bulunduğu diller. Diğer dillere dil menüsü o dilin ana sayfasına gider.
+  const pageUrl = (l) => (langs.includes(l) ? url(l, key) : LANGS[l].prefix);
+  const alternates = langs.map((l) => `  <link rel="alternate" hreflang="${l}" href="${SITE}${url(l, key)}">`).join("\n")
     + `\n  <link rel="alternate" hreflang="x-default" href="${SITE}${url("tr", key)}">`;
   const og = ogImage || `${SITE}/assets/img/og/${L.banners}.jpg`;
   const langLinks = LANG_CODES.map((l) => {
     const cur = l === lang ? ' aria-current="true"' : "";
-    return `<a href="${url(l, key)}" hreflang="${l}" lang="${l}" data-lang="${l}" title="${esc(LANGS[l].name)}"${cur}>${LANGS[l].short}</a>`;
+    return `<a href="${pageUrl(l)}" hreflang="${l}" lang="${l}" data-lang="${l}" title="${esc(LANGS[l].name)}"${cur}>${LANGS[l].short}</a>`;
   }).join("");
   const navItem = (href, label, isCurrent) => `<a href="${href}"${isCurrent ? ' aria-current="page"' : ""}>${esc(label)}</a>`;
   const nav = [
     navItem(homeAnchor(lang, "products"), T.nav.products, current === "product"),
     navItem(url(lang, "routine"), T.nav.routine, current === "routine"),
     navItem(url(lang, "faq"), T.nav.faq, current === "faq"),
+    ...(lang === "tr" ? [navItem(url(lang, "blog"), BLOG.title, current === "blog")] : []),
     navItem(homeAnchor(lang, "about"), T.nav.about),
     navItem(homeAnchor(lang, "contact"), T.nav.contact)
   ].join("\n        ");
   const suggest = {};
-  for (const l of LANG_CODES) if (l !== lang) suggest[l] = { text: C[l].ui.suggest, go: C[l].ui.suggestGo, close: C[l].ui.dismiss, href: url(l, key) };
+  for (const l of langs) if (l !== lang) suggest[l] = { text: C[l].ui.suggest, go: C[l].ui.suggestGo, close: C[l].ui.dismiss, href: url(l, key) };
   const fontHref = `https://fonts.googleapis.com/css2?${FONT_BASE}${FONT_EXTRA[lang] || ""}&display=swap`;
-  const ogAlternates = LANG_CODES.filter((l) => l !== lang).map((l) => `  <meta property="og:locale:alternate" content="${LANGS[l].locale}">`).join("\n");
+  const ogAlternates = langs.filter((l) => l !== lang).map((l) => `  <meta property="og:locale:alternate" content="${LANGS[l].locale}">`).join("\n");
   const ld = [organization, ...jsonld].map((o) => `  <script type="application/ld+json">${JSON.stringify(o)}</script>`).join("\n");
 
   return `<!doctype html>
@@ -110,7 +117,7 @@ ${alternates}
   <meta property="og:image" content="${og}">
   <meta property="og:image:alt" content="${esc(ogImageAlt || title)}">
   <meta property="og:locale" content="${L.locale}">
-${ogAlternates}
+${ogAlternates}${extraHead}
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#1d1b19">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -159,7 +166,7 @@ ${body}
       <nav aria-label="${esc(T.footerMenu)}" class="footer-nav">
         <a href="${homeAnchor(lang, "products")}">${esc(T.nav.products)}</a>
         <a href="${url(lang, "routine")}">${esc(T.nav.routine)}</a>
-        <a href="${url(lang, "faq")}">${esc(T.nav.faq)}</a>
+        <a href="${url(lang, "faq")}">${esc(T.nav.faq)}</a>${lang === "tr" ? `\n        <a href="${url(lang, "blog")}">${esc(BLOG.title)}</a>` : ""}
         <a href="${homeAnchor(lang, "about")}">${esc(T.nav.about)}</a>
         <a href="${homeAnchor(lang, "contact")}">${esc(T.nav.contact)}</a>
       </nav>
@@ -343,7 +350,10 @@ ${crumbs}
         <ul>${c.ingredients.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
         <h2>${esc(T.usage)}</h2>
         <p>${esc(c.usage)}</p>
-        <p class="pd-links"><a class="btn btn-outline" href="${url(lang, "routine")}">${esc(T.routineCta)}</a> <a class="text-link" href="${url(lang, "faq")}">${esc(T.faqTitle)}</a></p>
+        <p class="pd-links"><a class="btn btn-outline" href="${url(lang, "routine")}">${esc(T.routineCta)}</a> <a class="text-link" href="${url(lang, "faq")}">${esc(T.faqTitle)}</a></p>${(() => {
+          const posts = lang === "tr" ? postsSorted.filter((b) => b.products.includes(p.id)) : [];
+          return posts.length ? `\n        <h2>${esc(BLOG.relatedPosts)}</h2>\n        <ul class="pd-posts">${posts.map((b) => `<li><a href="${url(lang, "post:" + b.slug)}">${esc(b.title)}</a></li>`).join("")}</ul>` : "";
+        })()}
       </div>
     </article>
 
@@ -456,6 +466,114 @@ ${helpStrip(lang)}`;
   return layout(lang, "routine", { title: SEO[lang].routine?.title || `${T.routineTitle} | The Liva`, description: T.routineMeta, body, jsonld: [crumbsLd], current: "routine" });
 }
 
+/* ---------- Blog (yalnızca TR) ---------- */
+const MONTHS_TR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+const dateTr = (d) => { const [y, m, g] = d.split("-").map(Number); return `${g} ${MONTHS_TR[m - 1]} ${y}`; };
+const readMinutes = (html) => Math.max(1, Math.round(html.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length / 180));
+const postsSorted = [...POSTS].sort((a, b) => b.date.localeCompare(a.date));
+
+function postCard(p, headingTag = "h2") {
+  const href = url("tr", "post:" + p.slug);
+  const set = productSrcset(p.image);
+  return `        <article class="post-card">
+          <a class="post-card-media" href="${href}" tabindex="-1" aria-hidden="true"><img src="${small(p.image, 480)}"${set ? ` srcset="${set}" sizes="(max-width: 600px) 90vw, 360px"` : ""} alt="" loading="lazy" width="400" height="600"></a>
+          <div class="post-card-text">
+            <p class="post-meta"><time datetime="${p.date}">${dateTr(p.date)}</time> · ${readMinutes(p.body)} ${esc(BLOG.minRead)}</p>
+            <${headingTag}><a href="${href}">${esc(p.title)}</a></${headingTag}>
+            <p>${esc(p.description)}</p>
+            <a class="text-link" href="${href}">${esc(BLOG.readMore)}<span class="sr-only">: ${esc(p.title)}</span></a>
+          </div>
+        </article>`;
+}
+
+function blogIndexPage() {
+  const lang = "tr";
+  const { html: crumbs, ld: crumbsLd } = breadcrumb(lang, [{ name: BLOG.title, href: url(lang, "blog") }]);
+  const body = `    <div class="wrap">
+${crumbs}
+    </div>
+    <section class="section page">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">${esc(BLOG.eyebrow)}</p>
+          <h1>${esc(BLOG.h1)}</h1>
+          <p class="lead">${esc(BLOG.lead)}</p>
+        </div>
+        <div class="post-list">
+${postsSorted.map((p) => postCard(p)).join("\n")}
+        </div>
+      </div>
+    </section>
+
+${helpStrip(lang)}`;
+  const blogLd = {
+    "@context": "https://schema.org", "@type": "Blog", "@id": SITE + url(lang, "blog") + "#blog", name: BLOG.h1, url: SITE + url(lang, "blog"),
+    inLanguage: "tr", publisher: { "@id": ORG_ID },
+    blogPost: postsSorted.map((p) => ({ "@type": "BlogPosting", headline: p.title, url: SITE + url(lang, "post:" + p.slug), datePublished: p.date }))
+  };
+  return layout(lang, "blog", { title: BLOG.seoTitle, description: BLOG.description, body, jsonld: [blogLd, crumbsLd], current: "blog", langs: ["tr"] });
+}
+
+function postPage(p) {
+  const lang = "tr";
+  const href = url(lang, "post:" + p.slug);
+  const { html: crumbs, ld: crumbsLd } = breadcrumb(lang, [{ name: BLOG.title, href: url(lang, "blog") }, { name: p.title, href }]);
+  const related = p.products.map((id) => byProductId[id]).filter(Boolean);
+  const others = postsSorted.filter((o) => o.slug !== p.slug).slice(0, 3);
+  const updated = p.updated || p.date;
+  const body = `    <div class="wrap">
+${crumbs}
+    </div>
+    <article class="section page post">
+      <div class="wrap narrow">
+        <header class="post-head">
+          <p class="eyebrow">${esc(BLOG.eyebrow)}</p>
+          <h1>${esc(p.title)}</h1>
+          <p class="post-meta">${esc(BLOG.published)}: <time datetime="${p.date}">${dateTr(p.date)}</time> · ${readMinutes(p.body)} ${esc(BLOG.minRead)}</p>
+        </header>
+        <div class="post-body">
+${p.body.trim()}
+        </div>
+        <p class="post-note">${esc(BLOG.disclaimer)}</p>
+      </div>
+    </article>
+${related.length ? `
+    <section class="section others">
+      <div class="wrap">
+        <div class="section-head"><h2>${esc(BLOG.related)}</h2></div>
+        <div class="grid">
+${related.map((o) => productCard(lang, o)).join("\n")}
+        </div>
+      </div>
+    </section>
+` : ""}
+    <section class="section post-more">
+      <div class="wrap">
+        <div class="section-head"><h2>${esc(BLOG.morePosts)}</h2></div>
+        <div class="post-list">
+${others.map((o) => postCard(o, "h3")).join("\n")}
+        </div>
+        <p class="center-link"><a class="btn btn-outline" href="${url(lang, "blog")}">${esc(BLOG.allPosts)}</a></p>
+      </div>
+    </section>
+
+${helpStrip(lang)}`;
+  const articleLd = {
+    "@context": "https://schema.org", "@type": "BlogPosting", "@id": SITE + href + "#article",
+    headline: p.title, description: p.description, image: [SITE + p.image], inLanguage: "tr",
+    datePublished: p.date, dateModified: updated, mainEntityOfPage: SITE + href,
+    author: { "@type": "Organization", "@id": ORG_ID, name: "The Liva", url: SITE + "/" },
+    publisher: { "@id": ORG_ID },
+    isPartOf: { "@id": SITE + url(lang, "blog") + "#blog" },
+    mentions: related.map((r) => ({ "@type": "Product", name: r.name, url: SITE + url(lang, "product:" + r.id) }))
+  };
+  const extraHead = `\n  <meta property="article:published_time" content="${p.date}">\n  <meta property="article:modified_time" content="${updated}">`;
+  return layout(lang, "post:" + p.slug, {
+    title: p.seoTitle || `${p.title} | The Liva`, description: p.description, body, jsonld: [articleLd, crumbsLd],
+    ogImage: SITE + p.image, ogImageAlt: p.title, ogType: "article", current: "blog", langs: ["tr"], extraHead
+  });
+}
+
 function notFoundPage() {
   const links = LANG_CODES.map((l) => `<a href="${LANGS[l].prefix}" lang="${l}">${esc(C[l].ui.backHome)}</a>`).join("");
   return `<!doctype html>
@@ -499,7 +617,7 @@ function out(path, html) {
 for (const l of LANG_CODES) {
   const L = LANGS[l];
   if (L.prefix !== "/") { const d = join(ROOT, L.prefix); if (existsSync(d)) rmSync(d, { recursive: true }); }
-  else for (const part of [L.product, L.faq, L.routine]) { const d = join(ROOT, part); if (existsSync(d)) rmSync(d, { recursive: true }); }
+  else for (const part of [L.product, L.faq, L.routine, "blog"]) { const d = join(ROOT, part); if (existsSync(d)) rmSync(d, { recursive: true }); }
 }
 
 const sitemapUrls = [];
@@ -513,6 +631,11 @@ for (const lang of LANG_CODES) {
 }
 out("/404.html", notFoundPage());
 
+// Blog: yalnızca Türkçe; sitemap'te tek dil olarak yer alır.
+out(url("tr", "blog"), blogIndexPage());
+for (const p of POSTS) out(url("tr", "post:" + p.slug), postPage(p));
+const blogUrls = [["blog", postsSorted[0]?.date], ...postsSorted.map((p) => ["post:" + p.slug, p.updated || p.date])];
+
 const today = new Date().toISOString().slice(0, 10);
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
@@ -522,9 +645,13 @@ ${sitemapUrls.flatMap((key) => LANG_CODES.map((lang) => `  <url>
 ${LANG_CODES.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${SITE}${url(l, key)}"/>`).join("\n")}
     <xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${url("tr", key)}"/>
   </url>`)).join("\n")}
+${blogUrls.map(([key, mod]) => `  <url>
+    <loc>${SITE}${url("tr", key)}</loc>
+    <lastmod>${mod || today}</lastmod>
+  </url>`).join("\n")}
 </urlset>
 `;
 writeFileSync(join(ROOT, "sitemap.xml"), sitemap);
 writeFileSync(join(ROOT, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /content/\nDisallow: /tools/\n\nSitemap: ${SITE}/sitemap.xml\n`);
 
-console.log(`${written.length} sayfa, sitemap.xml (${sitemapUrls.length * LANG_CODES.length} adres) ve robots.txt üretildi.`);
+console.log(`${written.length} sayfa, sitemap.xml (${sitemapUrls.length * LANG_CODES.length + blogUrls.length} adres) ve robots.txt üretildi.`);
