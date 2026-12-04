@@ -1,10 +1,30 @@
 # the-liva.com
 
-The Liva tanıtım sitesi. Saf HTML/CSS/JS, derleme adımı yok. GitHub Pages ile yayınlanır.
+The Liva tanıtım sitesi. Saf HTML/CSS/JS, GitHub Pages ile yayınlanır.
 
-- Ürünler: `assets/js/products.js` (en fazla 5 ürün, TR ve EN metinleriyle)
+## Diller ve adresler
+
+| Dil | Ana sayfa | Ürün | SSS | Rutin |
+|---|---|---|---|---|
+| Türkçe | `/` | `/urun/<id>/` | `/sss/` | `/bakim-rutini/` |
+| English | `/en/` | `/en/products/<id>/` | `/en/faq/` | `/en/routine/` |
+| Deutsch | `/de/` | `/de/produkte/<id>/` | `/de/faq/` | `/de/pflegeroutine/` |
+| Português | `/pt/` | `/pt/produtos/<id>/` | `/pt/perguntas-frequentes/` | `/pt/rotina/` |
+| العربية | `/ar/` | `/ar/products/<id>/` | `/ar/faq/` | `/ar/routine/` |
+| Русский | `/ru/` | `/ru/products/<id>/` | `/ru/faq/` | `/ru/routine/` |
+
+## Metin veya ürün değiştirmek
+
+1. Metinleri `content/` içinde düzenleyin:
+   - `content/shared.mjs`: diller, ürün görselleri, bannerlar
+   - `content/<dil>.mjs`: o dilin arayüz metinleri, ürün açıklamaları, SSS ve rutin
+2. Sayfaları yeniden üretin: `node tools/build.mjs`
+3. Üretilen dosyaları (HTML, `sitemap.xml`, `robots.txt`) commit edin.
+
+Üretilen HTML dosyalarını elle düzenlemeyin; bir sonraki üretimde üzerine yazılır.
+
 - Ürün görselleri: `assets/img/products/<ürün-id>/`
-- Arayüz metinleri (TR/EN): `assets/js/main.js` içindeki `T` nesnesi
+- Bannerlar: `assets/img/banners/` (TR) ve `assets/img/banners/en/` (diğer diller)
 - Alan adı: `CNAME`
 
 Önemli: `ai-yz-panel.the-liva.com` DNS kaydı başka bir sistem tarafından kullanılıyor, değiştirmeyin.
