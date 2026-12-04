@@ -28,4 +28,11 @@ The Liva tanıtım sitesi. Saf HTML/CSS/JS, GitHub Pages ile yayınlanır.
 - Bannerlar: `assets/img/banners/` (TR) ve `assets/img/banners/en/` (diğer diller)
 - Alan adı: `CNAME`
 
+## SEO
+
+- Sayfa başlıkları ve meta açıklamaları: `content/seo.mjs` (başlık ~60, açıklama ~155 karakter). Burada olmayan sayfa otomatik başlık alır.
+- Google Search Console: `content/shared.mjs` içindeki `GSC_VERIFICATION` değerine Search Console'un verdiği doğrulama kodunu yazın, sonra `node tools/build.mjs`.
+- Yeni ürün görseli eklediğinizde önce `python3 tools/kucuk-gorseller.py` (mobil ve küçük boyutlar), sonra `node tools/build.mjs` çalıştırın.
+- SSS sorularının ilgili ürün bağlantıları: `content/shared.mjs` içindeki `FAQ_PRODUCTS` (soru sırasıyla).
+
 Önemli: `ai-yz-panel.the-liva.com` DNS kaydı başka bir sistem tarafından kullanılıyor, değiştirmeyin.

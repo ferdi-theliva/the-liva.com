@@ -35,3 +35,11 @@ export const BANNERS = [
   { file: "pdrn-glow-mist-1", product: "pdrn-glow-mist" },
   { file: "pdrn-glow-mist-2", product: "pdrn-glow-mist" }
 ];
+
+// SSS sorularının ilgili ürünü (her dilde aynı sırada). SSS sayfasında ürüne bağlantı verir.
+export const FAQ_PRODUCTS = [null, "pdrn-400", "retinal-shot", "retinal-shot", "retinal-shot", null, "pdrn-glow-shot", "pdrn-glow-mist", "pdrn-ball-serum", null];
+
+// Google Search Console doğrulama kodu: Search Console'daki "HTML etiketi" yöntemindeki
+// <meta name="google-site-verification" content="..."> etiketinin content değeri.
+// Boş bırakılırsa etiket eklenmez.
+export const GSC_VERIFICATION = "";
