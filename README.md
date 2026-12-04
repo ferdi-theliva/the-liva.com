@@ -23,7 +23,8 @@ The Liva tanıtım sitesi. Saf HTML/CSS/JS, GitHub Pages ile yayınlanır.
 
 Üretilen HTML dosyalarını elle düzenlemeyin; bir sonraki üretimde üzerine yazılır.
 
-- Ürün görselleri: `assets/img/products/<ürün-id>/`
+- Ürün görselleri: `assets/img/products/<ürün-id>/` (Türkçe), diğer diller `assets/img/products/<ürün-id>/<dil>/`
+- Görsellerdeki yazıların çevirisi: `tools/urun-gorselleri/` içindeki ürün dosyalarında. Değiştirdikten sonra `python3 tools/urun-gorselleri/build.py` ve ardından `node tools/build.mjs` çalıştırın. Ambalaj üzerindeki yazılara dokunulmaz.
 - Bannerlar: `assets/img/banners/` (TR) ve `assets/img/banners/en/` (diğer diller)
 - Alan adı: `CNAME`
 
