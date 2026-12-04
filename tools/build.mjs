@@ -7,14 +7,15 @@
 import { mkdirSync, writeFileSync, rmSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { SITE, EMAIL, INSTAGRAM, LANGS, PRODUCTS, BANNERS } from "../content/shared.mjs";
+import { SITE, EMAIL, INSTAGRAM, LANGS, PRODUCTS, BANNERS, FAQ_PRODUCTS, GSC_VERIFICATION } from "../content/shared.mjs";
+import SEO from "../content/seo.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const LANG_CODES = Object.keys(LANGS);
 const C = {};
 for (const l of LANG_CODES) C[l] = (await import(`../content/${l}.mjs`)).default;
 
-const ASSET_VERSION = "4";
+const ASSET_VERSION = "5";
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /* ---------- Addresses ---------- */
@@ -51,12 +52,22 @@ function imgs(lang, p) {
   });
 }
 
+/* ---------- Responsive images ---------- */
+// tools/kucuk-gorseller.py her görselin yanına <ad>-480.webp / -160.webp (ürün) ve -640.webp (banner) üretir.
+const sized = (src, w) => src.replace(/\.webp$/, `-${w}.webp`);
+const hasSize = (src, w) => existsSync(join(ROOT, sized(src, w)));
+const small = (src, w) => (hasSize(src, w) ? sized(src, w) : src);
+const productSrcset = (src) => (hasSize(src, 480) ? `${sized(src, 480)} 480w, ${src} 800w` : "");
+const bannerSrcset = (src) => (hasSize(src, 640) ? `${sized(src, 640)} 640w, ${src} 1200w` : "");
+const BANNER_SIZES = "(max-width: 1248px) calc(100vw - 32px), 1200px";
+const byProductId = Object.fromEntries(PRODUCTS.map((p) => [p.id, p]));
+
 /* ---------- Fonts per language ---------- */
 const FONT_BASE = "family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Montserrat:wght@500;600&family=DM+Sans:wght@400;500";
 const FONT_EXTRA = { ar: "&family=Noto+Sans+Arabic:wght@400;500;600", ru: "&family=Lora:wght@400;500&family=Noto+Sans:wght@400;500" };
 
 /* ---------- Layout ---------- */
-function layout(lang, key, { title, description, body, jsonld = [], ogImage, ogType = "website", current }) {
+function layout(lang, key, { title, description, body, jsonld = [], ogImage, ogImageAlt, ogType = "website", current, preload = "" }) {
   const L = LANGS[lang];
   const T = C[lang].ui;
   const canonical = SITE + url(lang, key);
@@ -77,7 +88,9 @@ function layout(lang, key, { title, description, body, jsonld = [], ogImage, ogT
   ].join("\n        ");
   const suggest = {};
   for (const l of LANG_CODES) if (l !== lang) suggest[l] = { text: C[l].ui.suggest, go: C[l].ui.suggestGo, close: C[l].ui.dismiss, href: url(l, key) };
-  const ld = jsonld.map((o) => `  <script type="application/ld+json">${JSON.stringify(o)}</script>`).join("\n");
+  const fontHref = `https://fonts.googleapis.com/css2?${FONT_BASE}${FONT_EXTRA[lang] || ""}&display=swap`;
+  const ogAlternates = LANG_CODES.filter((l) => l !== lang).map((l) => `  <meta property="og:locale:alternate" content="${LANGS[l].locale}">`).join("\n");
+  const ld = [organization, ...jsonld].map((o) => `  <script type="application/ld+json">${JSON.stringify(o)}</script>`).join("\n");
 
   return `<!doctype html>
 <html lang="${lang}" dir="${L.dir}">
@@ -86,6 +99,7 @@ function layout(lang, key, { title, description, body, jsonld = [], ogImage, ogT
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}">
+  <meta name="robots" content="index, follow, max-image-preview:large">${GSC_VERIFICATION ? `\n  <meta name="google-site-verification" content="${esc(GSC_VERIFICATION)}">` : ""}
   <link rel="canonical" href="${canonical}">
 ${alternates}
   <meta property="og:type" content="${ogType}">
@@ -94,7 +108,9 @@ ${alternates}
   <meta property="og:description" content="${esc(description)}">
   <meta property="og:url" content="${canonical}">
   <meta property="og:image" content="${og}">
+  <meta property="og:image:alt" content="${esc(ogImageAlt || title)}">
   <meta property="og:locale" content="${L.locale}">
+${ogAlternates}
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#1d1b19">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -103,8 +119,9 @@ ${alternates}
   <link rel="manifest" href="/site.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?${FONT_BASE}${FONT_EXTRA[lang] || ""}&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/style.css?v=${ASSET_VERSION}">
+${preload}  <link rel="preload" as="style" href="${fontHref}" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="${fontHref}"></noscript>
 ${ld}
 </head>
 <body>
@@ -146,6 +163,9 @@ ${body}
         <a href="${homeAnchor(lang, "about")}">${esc(T.nav.about)}</a>
         <a href="${homeAnchor(lang, "contact")}">${esc(T.nav.contact)}</a>
       </nav>
+      <nav aria-label="${esc(T.nav.products)}" class="footer-nav footer-products">
+${PRODUCTS.map((p) => `        <a href="${url(lang, "product:" + p.id)}">${esc(p.name)}</a>`).join("\n")}
+      </nav>
       <div class="footer-contact">
         <a href="mailto:${EMAIL}" dir="ltr">${EMAIL}</a>
         <a href="${INSTAGRAM}" target="_blank" rel="noopener" dir="ltr">@thelivaturkiye</a>
@@ -166,7 +186,7 @@ function productCard(lang, p, headingTag = "h3") {
   const c = C[lang].products[p.id];
   const href = url(lang, "product:" + p.id);
   return `        <article class="card">
-          <a class="card-media" href="${href}" tabindex="-1" aria-hidden="true"><img src="${imgs(lang, p)[0]}" alt="" loading="lazy" width="400" height="600"></a>
+          <a class="card-media" href="${href}" tabindex="-1" aria-hidden="true">${(() => { const s = imgs(lang, p)[0]; const set = productSrcset(s); return `<img src="${small(s, 480)}"${set ? ` srcset="${set}" sizes="(max-width: 600px) 45vw, 240px"` : ""} alt="${esc(p.name)}" loading="lazy" width="400" height="600">`; })()}</a>
           <${headingTag}><a href="${href}">${esc(p.name)}</a></${headingTag}>
           <p>${esc(c.short)}</p>
           <div class="actions"><a class="btn" href="${href}">${esc(C[lang].ui.details)}<span class="sr-only">: ${esc(p.name)}</span></a></div>
@@ -196,14 +216,19 @@ function breadcrumb(lang, items) {
     i === all.length - 1 ? `<li><span aria-current="page">${esc(it.name)}</span></li>` : `<li><a href="${it.href}">${esc(it.name)}</a></li>`).join("")}</ol></nav>`;
   const ld = {
     "@context": "https://schema.org", "@type": "BreadcrumbList",
-    itemListElement: all.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.name, item: SITE + (it.href || "") }))
+    // Google #bağlantıları yok sayar; "Ürünler" (/#urunler) ana sayfanın kopyası olacağı için yapısal veriye girmez.
+    itemListElement: all.filter((it) => !it.href.includes("#")).map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.name, item: SITE + it.href }))
   };
   return { html, ld };
 }
 
+const ORG_ID = SITE + "/#organization";
 const organization = {
-  "@context": "https://schema.org", "@type": "Organization", name: "The Liva", url: SITE + "/",
-  logo: SITE + "/assets/img/icons/icon-512.png", email: EMAIL, sameAs: [INSTAGRAM]
+  "@context": "https://schema.org", "@type": "Organization", "@id": ORG_ID, name: "The Liva", url: SITE + "/",
+  logo: { "@type": "ImageObject", url: SITE + "/assets/img/icons/icon-512.png", width: 512, height: 512 },
+  image: SITE + "/assets/img/og/tr.jpg", description: "Aktif içerikli cilt bakım ürünleri: PDRN ve retinal.",
+  email: EMAIL, sameAs: [INSTAGRAM],
+  contactPoint: { "@type": "ContactPoint", contactType: "customer service", email: EMAIL, availableLanguage: ["tr", "en"] }
 };
 
 /* ---------- Pages ---------- */
@@ -211,11 +236,18 @@ function homePage(lang) {
   const L = LANGS[lang];
   const T = C[lang].ui;
   const bannerDir = L.banners === "tr" ? "/assets/img/banners/" : "/assets/img/banners/en/";
-  const slides = BANNERS.map((b, i) => `          <a class="slide" href="${url(lang, "product:" + b.product)}">
-            <img src="${bannerDir}${b.file}.webp" alt="${esc(C[lang].bannerAlts[b.file])}" width="1200" height="590"${i === 0 ? ' fetchpriority="high"' : ' loading="lazy"'}>
-          </a>`).join("\n");
+  const slides = BANNERS.map((b, i) => {
+    const src = `${bannerDir}${b.file}.webp`;
+    const set = bannerSrcset(src);
+    return `          <a class="slide" href="${url(lang, "product:" + b.product)}">
+            <img src="${src}"${set ? ` srcset="${set}" sizes="${BANNER_SIZES}"` : ""} alt="${esc(C[lang].bannerAlts[b.file])}" width="1200" height="590"${i === 0 ? ' fetchpriority="high"' : ' loading="lazy"'}>
+          </a>`;
+  }).join("\n");
+  const first = `${bannerDir}${BANNERS[0].file}.webp`;
+  const preload = `  <link rel="preload" as="image" href="${first}"${bannerSrcset(first) ? ` imagesrcset="${bannerSrcset(first)}" imagesizes="${BANNER_SIZES}"` : ""} fetchpriority="high">\n`;
+  const S = SEO[lang].home;
   const body = `    <section class="slider" aria-roledescription="carousel" aria-label="${esc(T.carousel)}" id="slider" data-slide-label="${esc(T.slide)}">
-      <h1 class="sr-only">The Liva · ${esc(T.footerText)}</h1>
+      <h1 class="sr-only">${esc(S.h1)}</h1>
       <div class="slides" id="slides">
 ${slides}
       </div>
@@ -273,8 +305,12 @@ ${T.aboutList.map((x) => `            <li>${esc(x)}</li>`).join("\n")}
         </div>
       </div>
     </section>`;
-  const website = { "@context": "https://schema.org", "@type": "WebSite", name: "The Liva", url: SITE + "/", inLanguage: lang };
-  return layout(lang, "home", { title: T.siteTitle, description: T.metaDescription, body, jsonld: [organization, website] });
+  const website = { "@context": "https://schema.org", "@type": "WebSite", "@id": SITE + "/#website", name: "The Liva", url: SITE + "/", inLanguage: LANG_CODES, publisher: { "@id": ORG_ID } };
+  const itemList = {
+    "@context": "https://schema.org", "@type": "ItemList", name: T.productsTitle,
+    itemListElement: PRODUCTS.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: SITE + url(lang, "product:" + p.id), name: p.name }))
+  };
+  return layout(lang, "home", { title: S.title || T.siteTitle, description: S.description || T.metaDescription, body, jsonld: [website, itemList], preload });
 }
 
 function productPage(lang, p) {
@@ -285,14 +321,16 @@ function productPage(lang, p) {
     { name: p.name, href: url(lang, "product:" + p.id) }
   ]);
   const pimgs = imgs(lang, p);
-  const thumbs = pimgs.map((src, i) => `<button type="button" data-src="${src}" aria-label="${esc(T.image)} ${i + 1}"${i === 0 ? ' aria-current="true"' : ""}><img src="${src}" alt="" loading="lazy" width="56" height="84"></button>`).join("");
+  const mainAlt = `${p.name}: ${c.short}`;
+  const GALLERY_SIZES = "(max-width: 860px) calc(100vw - 48px), 540px";
+  const thumbs = pimgs.map((src, i) => `<button type="button" data-src="${src}" data-srcset="${productSrcset(src)}"${i === 0 ? ' aria-current="true"' : ""}><img src="${small(src, 160)}" alt="${esc(p.name)}: ${esc(T.image)} ${i + 1}" loading="lazy" width="56" height="84"></button>`).join("");
   const others = PRODUCTS.filter((o) => o.id !== p.id);
   const body = `    <div class="wrap">
 ${crumbs}
     </div>
     <article class="wrap pd">
       <div class="pd-gallery" aria-label="${esc(T.gallery)}" role="group">
-        <img id="pd-main" src="${pimgs[0]}" alt="${esc(p.name)}" width="533" height="800" fetchpriority="high">
+        <img id="pd-main" src="${pimgs[0]}"${productSrcset(pimgs[0]) ? ` srcset="${productSrcset(pimgs[0])}" sizes="${GALLERY_SIZES}"` : ""} alt="${esc(mainAlt)}" width="533" height="800" fetchpriority="high">
         <div class="pd-thumbs">${thumbs}</div>
       </div>
       <div class="pd-info">
@@ -305,7 +343,7 @@ ${crumbs}
         <ul>${c.ingredients.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
         <h2>${esc(T.usage)}</h2>
         <p>${esc(c.usage)}</p>
-        <a class="btn btn-outline" href="${url(lang, "routine")}">${esc(T.routineCta)}</a>
+        <p class="pd-links"><a class="btn btn-outline" href="${url(lang, "routine")}">${esc(T.routineCta)}</a> <a class="text-link" href="${url(lang, "faq")}">${esc(T.faqTitle)}</a></p>
       </div>
     </article>
 
@@ -319,25 +357,31 @@ ${others.map((o) => productCard(lang, o)).join("\n")}
     </section>
 
 ${helpStrip(lang)}`;
+  const S = SEO[lang].products[p.id] || {};
   const productLd = {
-    "@context": "https://schema.org", "@type": "Product", name: p.name, description: c.tagline,
+    "@context": "https://schema.org", "@type": "Product", "@id": SITE + url(lang, "product:" + p.id) + "#product",
+    name: p.name, description: S.description || c.tagline, category: c.short.split(" · ")[0],
     image: pimgs.slice(0, 4).map((i) => SITE + i), url: SITE + url(lang, "product:" + p.id),
-    brand: { "@type": "Brand", name: "The Liva" }
+    brand: { "@type": "Brand", name: "The Liva" }, manufacturer: { "@id": ORG_ID }
   };
   return layout(lang, "product:" + p.id, {
-    title: `${p.name}: ${c.short.split(" · ")[0]} | The Liva`,
-    description: `${c.tagline} ${c.benefits.slice(0, 2).join(", ")}.`.slice(0, 300),
-    body, jsonld: [productLd, crumbsLd], ogImage: SITE + pimgs[0], ogType: "product", current: "product"
+    title: S.title || `${p.name}: ${c.short.split(" · ")[0]} | The Liva`,
+    description: S.description || `${c.tagline} ${c.benefits.slice(0, 2).join(", ")}.`.slice(0, 300),
+    body, jsonld: [productLd, crumbsLd], ogImage: SITE + pimgs[0], ogImageAlt: mainAlt, ogType: "product", current: "product"
   });
 }
 
 function faqPage(lang) {
   const T = C[lang].ui;
   const { html: crumbs, ld: crumbsLd } = breadcrumb(lang, [{ name: T.faqTitle, href: url(lang, "faq") }]);
-  const items = C[lang].faq.map((f, i) => `        <details${i === 0 ? " open" : ""}>
+  const items = C[lang].faq.map((f, i) => {
+    const p = byProductId[FAQ_PRODUCTS[i]];
+    const rel = p ? `\n          <p class="faq-product"><a href="${url(lang, "product:" + p.id)}">${esc(p.name)}: ${esc(T.details)}</a></p>` : "";
+    return `        <details${i === 0 ? " open" : ""}>
           <summary>${esc(f.q)}</summary>
-          <p>${esc(f.a)}</p>
-        </details>`).join("\n");
+          <p>${esc(f.a)}</p>${rel}
+        </details>`;
+  }).join("\n");
   const body = `    <div class="wrap">
 ${crumbs}
     </div>
@@ -359,18 +403,18 @@ ${helpStrip(lang)}`;
     "@context": "https://schema.org", "@type": "FAQPage",
     mainEntity: C[lang].faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } }))
   };
-  return layout(lang, "faq", { title: `${T.faqTitle} | The Liva`, description: T.faqMeta, body, jsonld: [faqLd, crumbsLd], current: "faq" });
+  return layout(lang, "faq", { title: SEO[lang].faq?.title || `${T.faqTitle} | The Liva`, description: T.faqMeta, body, jsonld: [faqLd, crumbsLd], current: "faq" });
 }
 
 function routinePage(lang) {
   const T = C[lang].ui;
   const R = C[lang].routine;
   const { html: crumbs, ld: crumbsLd } = breadcrumb(lang, [{ name: T.routineTitle, href: url(lang, "routine") }]);
-  const byId = Object.fromEntries(PRODUCTS.map((p) => [p.id, p]));
+  const byId = byProductId;
   const steps = (list) => list.map((s, i) => {
     const p = s.product && byId[s.product];
     const media = p
-      ? `<a class="step-img" href="${url(lang, "product:" + p.id)}" tabindex="-1" aria-hidden="true"><img src="${imgs(lang, p)[0]}" alt="" loading="lazy" width="80" height="120"></a>`
+      ? `<a class="step-img" href="${url(lang, "product:" + p.id)}" tabindex="-1" aria-hidden="true"><img src="${small(imgs(lang, p)[0], 160)}" alt="${esc(p.name)}" loading="lazy" width="80" height="120"></a>`
       : `<span class="step-img step-num" aria-hidden="true">${i + 1}</span>`;
     const prod = p ? `<a class="step-product" href="${url(lang, "product:" + p.id)}">${esc(p.name)}</a>` : "";
     return `            <li>${media}<div><span class="step-label">${esc(T.step)} ${i + 1}</span><h3>${esc(s.t)}</h3>${prod}<p>${esc(s.d)}</p></div></li>`;
@@ -409,7 +453,7 @@ ${R.tips.map((t) => `            <li>${esc(t)}</li>`).join("\n")}
     </section>
 
 ${helpStrip(lang)}`;
-  return layout(lang, "routine", { title: `${T.routineTitle} | The Liva`, description: T.routineMeta, body, jsonld: [crumbsLd], current: "routine" });
+  return layout(lang, "routine", { title: SEO[lang].routine?.title || `${T.routineTitle} | The Liva`, description: T.routineMeta, body, jsonld: [crumbsLd], current: "routine" });
 }
 
 function notFoundPage() {

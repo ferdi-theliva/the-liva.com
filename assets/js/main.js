@@ -55,6 +55,8 @@
   if (main) {
     Array.prototype.forEach.call(document.querySelectorAll(".pd-thumbs button"), function (b, i, all) {
       b.addEventListener("click", function () {
+        var set = b.getAttribute("data-srcset");
+        if (set) main.srcset = set; else main.removeAttribute("srcset");
         main.src = b.getAttribute("data-src");
         Array.prototype.forEach.call(all, function (x) { x.setAttribute("aria-current", x === b ? "true" : "false"); });
       });

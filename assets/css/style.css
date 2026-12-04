@@ -4,7 +4,7 @@
   --ink: #1d1b19;
   --muted: #5f5a53;
   --line: #e8e2d9;
-  --accent: #b5532c;
+  --accent: #a94d28;
   --accent-dark: #8f3f1f;
   --sage: #e4eadf;
 }
@@ -252,6 +252,8 @@ h3 { font-size: 0.95rem; font-weight: 500; margin: 22px 0 6px; }
 .lang-suggest {
   display: flex; align-items: center; justify-content: center; gap: 12px; padding: 8px 16px;
   background: var(--sage); font-size: 14px;
+  /* Altta sabit: sayfa içeriğini kaydırmaz (CLS) */
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.08);
 }
 .lang-suggest p { margin: 0; }
 .lang-suggest a { font-weight: 500; color: var(--accent-dark); }
@@ -309,3 +311,12 @@ html:lang(ru) h1, html:lang(ru) h2, html:lang(ru) .step-num { font-family: Lora,
   html, .slides { scroll-behavior: auto; }
   * { transition: none !important; }
 }
+
+/* SEO / iç bağlantılar */
+.footer-products a { font: 400 14px "DM Sans", sans-serif; letter-spacing: 0; text-transform: none; }
+.pd-links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 24px; }
+.text-link { color: var(--accent-dark); font-weight: 500; }
+.faq-product { margin-top: -4px; }
+.faq-product a { color: var(--accent-dark); font-weight: 500; }
+.pd-links .btn { margin-top: 0; }
+body:has(.lang-suggest) { padding-bottom: 56px; }
