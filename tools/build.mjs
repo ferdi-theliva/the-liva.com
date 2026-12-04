@@ -14,7 +14,7 @@ const LANG_CODES = Object.keys(LANGS);
 const C = {};
 for (const l of LANG_CODES) C[l] = (await import(`../content/${l}.mjs`)).default;
 
-const ASSET_VERSION = "3";
+const ASSET_VERSION = "4";
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /* ---------- Addresses ---------- */
@@ -41,6 +41,15 @@ const ICON = {
   sun: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
   moon: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>'
 };
+
+/* ---------- Localised product images ---------- */
+// assets/img/products/<id>/<lang>/<n>.webp varsa o dilde onu kullan (tools/urun-gorselleri ile üretilir).
+function imgs(lang, p) {
+  return p.images.map((src) => {
+    const loc = src.replace(/\/([0-9]+\.webp)$/, `/${lang}/$1`);
+    return lang !== "tr" && existsSync(join(ROOT, loc)) ? loc : src;
+  });
+}
 
 /* ---------- Fonts per language ---------- */
 const FONT_BASE = "family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Montserrat:wght@500;600&family=DM+Sans:wght@400;500";
@@ -157,7 +166,7 @@ function productCard(lang, p, headingTag = "h3") {
   const c = C[lang].products[p.id];
   const href = url(lang, "product:" + p.id);
   return `        <article class="card">
-          <a class="card-media" href="${href}" tabindex="-1" aria-hidden="true"><img src="${p.images[0]}" alt="" loading="lazy" width="400" height="600"></a>
+          <a class="card-media" href="${href}" tabindex="-1" aria-hidden="true"><img src="${imgs(lang, p)[0]}" alt="" loading="lazy" width="400" height="600"></a>
           <${headingTag}><a href="${href}">${esc(p.name)}</a></${headingTag}>
           <p>${esc(c.short)}</p>
           <div class="actions"><a class="btn" href="${href}">${esc(C[lang].ui.details)}<span class="sr-only">: ${esc(p.name)}</span></a></div>
@@ -275,14 +284,15 @@ function productPage(lang, p) {
     { name: T.nav.products, href: homeAnchor(lang, "products") },
     { name: p.name, href: url(lang, "product:" + p.id) }
   ]);
-  const thumbs = p.images.map((src, i) => `<button type="button" data-src="${src}" aria-label="${esc(T.image)} ${i + 1}"${i === 0 ? ' aria-current="true"' : ""}><img src="${src}" alt="" loading="lazy" width="56" height="84"></button>`).join("");
+  const pimgs = imgs(lang, p);
+  const thumbs = pimgs.map((src, i) => `<button type="button" data-src="${src}" aria-label="${esc(T.image)} ${i + 1}"${i === 0 ? ' aria-current="true"' : ""}><img src="${src}" alt="" loading="lazy" width="56" height="84"></button>`).join("");
   const others = PRODUCTS.filter((o) => o.id !== p.id);
   const body = `    <div class="wrap">
 ${crumbs}
     </div>
     <article class="wrap pd">
       <div class="pd-gallery" aria-label="${esc(T.gallery)}" role="group">
-        <img id="pd-main" src="${p.images[0]}" alt="${esc(p.name)}" width="533" height="800" fetchpriority="high">
+        <img id="pd-main" src="${pimgs[0]}" alt="${esc(p.name)}" width="533" height="800" fetchpriority="high">
         <div class="pd-thumbs">${thumbs}</div>
       </div>
       <div class="pd-info">
@@ -311,13 +321,13 @@ ${others.map((o) => productCard(lang, o)).join("\n")}
 ${helpStrip(lang)}`;
   const productLd = {
     "@context": "https://schema.org", "@type": "Product", name: p.name, description: c.tagline,
-    image: p.images.slice(0, 4).map((i) => SITE + i), url: SITE + url(lang, "product:" + p.id),
+    image: pimgs.slice(0, 4).map((i) => SITE + i), url: SITE + url(lang, "product:" + p.id),
     brand: { "@type": "Brand", name: "The Liva" }
   };
   return layout(lang, "product:" + p.id, {
     title: `${p.name}: ${c.short.split(" · ")[0]} | The Liva`,
     description: `${c.tagline} ${c.benefits.slice(0, 2).join(", ")}.`.slice(0, 300),
-    body, jsonld: [productLd, crumbsLd], ogImage: SITE + p.images[0], ogType: "product", current: "product"
+    body, jsonld: [productLd, crumbsLd], ogImage: SITE + pimgs[0], ogType: "product", current: "product"
   });
 }
 
@@ -360,7 +370,7 @@ function routinePage(lang) {
   const steps = (list) => list.map((s, i) => {
     const p = s.product && byId[s.product];
     const media = p
-      ? `<a class="step-img" href="${url(lang, "product:" + p.id)}" tabindex="-1" aria-hidden="true"><img src="${p.images[0]}" alt="" loading="lazy" width="80" height="120"></a>`
+      ? `<a class="step-img" href="${url(lang, "product:" + p.id)}" tabindex="-1" aria-hidden="true"><img src="${imgs(lang, p)[0]}" alt="" loading="lazy" width="80" height="120"></a>`
       : `<span class="step-img step-num" aria-hidden="true">${i + 1}</span>`;
     const prod = p ? `<a class="step-product" href="${url(lang, "product:" + p.id)}">${esc(p.name)}</a>` : "";
     return `            <li>${media}<div><span class="step-label">${esc(T.step)} ${i + 1}</span><h3>${esc(s.t)}</h3>${prod}<p>${esc(s.d)}</p></div></li>`;
