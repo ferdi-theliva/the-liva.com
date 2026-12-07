@@ -35,7 +35,7 @@
   <link rel="manifest" href="/site.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="/assets/css/style.css?v=9">
+  <link rel="stylesheet" href="/assets/css/style.css?v=10">
   <link rel="preload" as="image" href="/assets/img/banners/retinal-shot.webp" imagesrcset="/assets/img/banners/retinal-shot-640.webp 640w, /assets/img/banners/retinal-shot.webp 1200w" imagesizes="(max-width: 1248px) calc(100vw - 32px), 1200px" fetchpriority="high">
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Montserrat:wght@500;600&family=DM+Sans:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Montserrat:wght@500;600&family=DM+Sans:wght@400;500&display=swap"></noscript>
@@ -59,9 +59,34 @@
         <img src="/assets/img/logo.png" alt="The Liva" width="169" height="28">
       </a>
       <nav aria-label="Ana menü" class="nav">
-        <a href="/#urunler">Ürünler</a>
-        <a href="/bakim-rutini/">Rutin</a>
-        <a href="/sss/">SSS</a>
+        <div class="nav-item" data-nav>
+          <button type="button" class="nav-btn" aria-expanded="false" aria-controls="sub-products">Ürünler<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="subnav" id="sub-products">
+            <a href="/#urunler">Tüm ürünler</a>
+            <a href="/urun/retinal-shot/">Retinal Shot</a>
+            <a href="/urun/pdrn-400/">PDRN 400</a>
+            <a href="/urun/pdrn-ball-serum/">PDRN Dual Bounce Ball Serum</a>
+            <a href="/urun/pdrn-glow-mist/">PDRN Glow Face Mist</a>
+            <a href="/urun/pdrn-glow-shot/">PDRN 99% Glow Shot</a>
+            <span class="subnav-sep" role="separator"></span>
+            <a href="/hangi-urun-bana-uygun/">Hangi ürün bana uygun?</a>
+            <a href="/icerik-sozlugu/">İçerik sözlüğü</a>
+          </div>
+        </div>
+        <div class="nav-item" data-nav>
+          <button type="button" class="nav-btn" aria-expanded="false" aria-controls="sub-routine">Rutin<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="subnav" id="sub-routine">
+            <a href="/bakim-rutini/">The Liva bakım rutini</a>
+            <a href="/hangi-urun-bana-uygun/">Hangi ürün bana uygun?</a>
+          </div>
+        </div>
+        <div class="nav-item" data-nav>
+          <button type="button" class="nav-btn" aria-expanded="false" aria-controls="sub-faq">SSS<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="subnav" id="sub-faq">
+            <a href="/sss/">Sık sorulan sorular</a>
+            <a href="/icerik-sozlugu/">İçerik sözlüğü</a>
+          </div>
+        </div>
         <a href="/blog/">Blog</a>
         <a href="/hikayemiz/">Hikâyemiz</a>
         <a href="/#iletisim">İletişim</a>
@@ -268,7 +293,7 @@
   </footer>
 
   <script type="application/json" id="lang-suggest">{"en":{"text":"This page is also available in English.","go":"Open in English","close":"Close","href":"/en/"},"de":{"text":"Diese Seite gibt es auch auf Deutsch.","go":"Auf Deutsch öffnen","close":"Schließen","href":"/de/"},"pt":{"text":"Esta página também está disponível em português.","go":"Abrir em português","close":"Fechar","href":"/pt/"},"ar":{"text":"هذه الصفحة متوفرة أيضًا باللغة العربية.","go":"افتح بالعربية","close":"إغلاق","href":"/ar/"},"ru":{"text":"Эта страница также доступна на русском языке.","go":"Открыть на русском","close":"Закрыть","href":"/ru/"}}</script>
-  <script src="/assets/js/main.js?v=9"></script>
+  <script src="/assets/js/main.js?v=10"></script>
   <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{&quot;token&quot;:&quot;0bf94de35c1e477eb1458bf0f9879b80&quot;}'></script>
 </body>
 </html>

@@ -19,13 +19,14 @@ import STORY, { STORY_DATE } from "../content/story.mjs";
 import QUIZ, { SCORES as QUIZ_SCORES, STEPS as QUIZ_STEPS, SENSITIVE as QUIZ_SENSITIVE, TIE_ORDER as QUIZ_TIE } from "../content/quiz.mjs";
 import { REVIEWS, RATINGS, RATINGS_DATE, REVIEW_UI } from "../content/reviews.mjs";
 import GLOSSARY, { TERMS as GLOSSARY_TERMS, PRODUCT_TERMS } from "../content/glossary.mjs";
+import MENU from "../content/menu.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const LANG_CODES = Object.keys(LANGS);
 const C = {};
 for (const l of LANG_CODES) C[l] = (await import(`../content/${l}.mjs`)).default;
 
-const ASSET_VERSION = "9";
+const ASSET_VERSION = "10";
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /* ---------- Addresses ---------- */
@@ -97,10 +98,33 @@ function layout(lang, key, { title, description, body, jsonld = [], ogImage, ogI
     return `<a href="${pageUrl(l)}" hreflang="${l}" lang="${l}" data-lang="${l}" title="${esc(LANGS[l].name)}"${cur}>${LANGS[l].short}</a>`;
   }).join("");
   const navItem = (href, label, isCurrent) => `<a href="${href}"${isCurrent ? ' aria-current="page"' : ""}>${esc(label)}</a>`;
+  // Açılır alt menü: başlık bir düğmedir, bağlantılar alt menüdedir (dokunmatik ekranda da çalışır).
+  const curKey = current === "product" ? key : current;
+  const subLink = (href, label, k) => `<a href="${href}"${curKey === k ? ' aria-current="page"' : ""}>${esc(label)}</a>`;
+  const SEP = '<span class="subnav-sep" role="separator"></span>';
+  const navGroup = (id, label, groupKeys, links) => {
+    const cur = groupKeys.includes(curKey) || (id === "products" && current === "product");
+    return `<div class="nav-item" data-nav>
+          <button type="button" class="nav-btn${cur ? " is-current" : ""}" aria-expanded="false" aria-controls="sub-${id}">${esc(label)}<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="subnav" id="sub-${id}">
+            ${links.join("\n            ")}
+          </div>
+        </div>`;
+  };
+  const quizLink = subLink(url(lang, "quiz"), QUIZ[lang].title, "quiz");
+  const glossaryLink = subLink(url(lang, "glossary"), GLOSSARY[lang].nav, "glossary");
   const nav = [
-    navItem(homeAnchor(lang, "products"), T.nav.products, current === "product"),
-    navItem(url(lang, "routine"), T.nav.routine, current === "routine"),
-    navItem(url(lang, "faq"), T.nav.faq, current === "faq"),
+    navGroup("products", T.nav.products, [], [
+      subLink(homeAnchor(lang, "products"), MENU[lang].allProducts, null),
+      ...PRODUCTS.map((p) => subLink(url(lang, "product:" + p.id), p.name, "product:" + p.id)),
+      SEP, quizLink, glossaryLink
+    ]),
+    navGroup("routine", T.nav.routine, ["routine"], [
+      subLink(url(lang, "routine"), T.routineTitle, "routine"), quizLink
+    ]),
+    navGroup("faq", T.nav.faq, ["faq", "glossary"], [
+      subLink(url(lang, "faq"), T.faqTitle, "faq"), glossaryLink
+    ]),
     ...(lang === "tr" ? [navItem(url(lang, "blog"), BLOG.title, current === "blog")] : []),
     navItem(url(lang, "story"), STORY[lang].nav, current === "story"),
     navItem(homeAnchor(lang, "contact"), T.nav.contact)
@@ -730,7 +754,7 @@ ${helpStrip(lang)}
     name: Q.title, description: Q.description, inLanguage: lang, publisher: { "@id": ORG_ID }
   };
   const extraHead = `\n  <link rel="stylesheet" href="/assets/css/quiz.css?v=${ASSET_VERSION}">\n  <script src="/assets/js/quiz.js?v=${ASSET_VERSION}" defer></script>`;
-  return layout(lang, "quiz", { title: Q.seoTitle, description: Q.description, body, jsonld: [pageLd, crumbsLd], extraHead });
+  return layout(lang, "quiz", { title: Q.seoTitle, description: Q.description, body, jsonld: [pageLd, crumbsLd], extraHead, current: "quiz" });
 }
 
 /* ---------- Blog (yalnızca TR) ---------- */
