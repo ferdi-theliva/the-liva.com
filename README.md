@@ -48,6 +48,12 @@ The Liva tanıtım sitesi. Saf HTML/CSS/JS, GitHub Pages ile yayınlanır.
 
 Önemli: `ai-yz-panel.the-liva.com` DNS kaydı başka bir sistem tarafından kullanılıyor, değiştirmeyin.
 
+## "Hangi ürün bana uygun?" testi
+
+- 5 soruluk test; metinler ve puanlar `content/quiz.mjs` içinde (`SCORES`: her seçeneğin ürünlere verdiği puan, son soru kaç ürün önerileceğini belirler). Çalışan kod `assets/js/quiz.js`, stil `assets/css/quiz.css` (yalnızca test sayfasında yüklenir).
+- Adresler: `/hangi-urun-bana-uygun/`, `/en/product-quiz/`, `/de/produkt-test/`, `/pt/qual-produto/`, `/ar/product-quiz/`, `/ru/product-quiz/`. Ana sayfadaki ürünler bölümünden ve her ürün sayfasından bağlantı verilir.
+- Sonuçta Retinal Shot önerilirse kullanım/hamilelik notu, hassas cilt seçilirse deneme notu, her zaman "tıbbi değerlendirme değildir" notu gösterilir.
+
 ## Müşteri yorumları
 
 - Yorumlar ve Trendyol puanları `content/reviews.mjs` içinde. Ana sayfada her ürünün ilk yorumu, ürün sayfasında o ürünün tüm yorumları ve Trendyol ortalama puanı görünür.
