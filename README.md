@@ -65,3 +65,11 @@ The Liva tanıtım sitesi. Saf HTML/CSS/JS, GitHub Pages ile yayınlanır.
 - Yorumlar ve Trendyol puanları `content/reviews.mjs` içinde. Ana sayfada her ürünün ilk yorumu, ürün sayfasında o ürünün tüm yorumları ve Trendyol ortalama puanı görünür.
 - Yalnızca gerçek alıcı yorumları eklenir; Türkçe metin Trendyol'daki yazımın aynısıdır, diğer diller çeviridir ("Türkçeden çevrildi" notuyla). Tıbbi iddia içeren yorumlar seçilmez.
 - Puanları güncellerken `RATINGS` ve `RATINGS_DATE` birlikte değiştirilir. Trendyol'a bağlantı verilmez; yorumlar başka siteden alındığı için yapısal veri (Review) eklenmez.
+
+## Instagram akışı (ana sayfa)
+
+- Ana sayfada yorumlardan sonra son 6 Instagram gönderisi kare ızgarada görünür; her biri Instagram'daki gönderiye açılır. Metinler `content/instagram.mjs` içinde.
+- Gönderiler [Behold](https://behold.so) ücretsiz planındaki JSON feed'den alınır. Feed adresini `content/instagram.mjs` içindeki `FEED` değerine yazın.
+- `.github/workflows/instagram.yml` her gün gönderileri indirir (`node tools/instagram.mjs`), görselleri `assets/img/instagram/` altına kaydeder, siteyi yeniden üretir ve değişiklik varsa commit eder. GitHub'da Actions sekmesinden "Run workflow" ile elle de çalıştırılabilir.
+- Görseller siteye kopyalandığı için ziyaretçiler Instagram'a veya Behold'a bağlanmaz (çerez yok, hızlı) ve Behold'un aylık görüntülenme sınırı yalnızca günlük indirme kadar kullanılır.
+- `FEED` boşsa ya da gönderi yoksa bölüm görünmez.
