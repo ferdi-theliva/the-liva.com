@@ -28,6 +28,11 @@ The Liva tanıtım sitesi. Saf HTML/CSS/JS, GitHub Pages ile yayınlanır.
 - Bannerlar: `assets/img/banners/` (TR) ve `assets/img/banners/en/` (diğer diller)
 - Alan adı: `CNAME`
 
+## Hikâyemiz sayfası
+
+- Metinler `content/story.mjs` içinde (her dil için başlık, menü adı, SEO ve metin). `{p:<ürün-id>}Ad{/p}` yazımı ürün sayfasına bağlantı olur.
+- Adresler: `/hikayemiz/`, `/en/our-story/`, `/de/unsere-geschichte/`, `/pt/nossa-historia/`, `/ar/our-story/`, `/ru/our-story/`. Üst menüde "Hakkımızda" yerine bu sayfa yer alır.
+
 ## Blog (yalnızca Türkçe)
 
 - Yazılar `content/blog-tr.mjs` içinde. Yeni yazı için `POSTS` listesine bir nesne ekleyin, sonra `node tools/build.mjs`.
