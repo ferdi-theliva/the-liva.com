@@ -6,8 +6,6 @@ on:
   schedule:
     - cron: "17 4 * * *" # her gün 07:17 (Türkiye saati)
   workflow_dispatch: {}
-  push:
-    branches: [claude/project-thread-2p4nps] # geçici: PR önizlemesi için
 
 permissions:
   contents: write

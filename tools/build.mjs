@@ -332,7 +332,7 @@ function instagramHome(lang) {
     const label = `${U.open}${p.caption ? ": " + p.caption : ""}`;
     const badge = p.type === "video" ? `<span class="ig-badge" aria-hidden="true">${ICON.play}</span>` : p.type === "album" ? `<span class="ig-badge" aria-hidden="true">${ICON.album}</span>` : "";
     return `          <a class="ig-tile" href="${esc(p.url)}" target="_blank" rel="noopener" aria-label="${esc(label)}">
-            <img src="${esc(p.img)}"${set} alt="" loading="lazy" width="400" height="400">${badge}
+            <img src="${esc(p.img)}"${set} alt="" loading="lazy" width="320" height="400">${badge}
           </a>`;
   }).join("\n");
   return `

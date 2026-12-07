@@ -26,7 +26,7 @@ if (!posts.length) throw new Error("Feed'de gönderi yok; mevcut liste korunuyor
 
 mkdirSync(IMG_DIR, { recursive: true });
 const safeId = (id) => String(id).replace(/[^0-9A-Za-z_-]/g, "");
-const clean = (s) => String(s || "").replace(/\s+/g, " ").trim();
+const clean = (s) => String(s || "").replace(/\*\*?/g, "").replace(/\s+/g, " ").trim();
 const short = (s, n) => (s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : s);
 
 const out = [];

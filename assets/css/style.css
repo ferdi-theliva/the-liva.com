@@ -405,7 +405,7 @@ body:has(.lang-suggest) { padding-bottom: 56px; }
 /* Instagram */
 .instagram .center-link { margin-top: 40px; }
 .ig-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
-.ig-tile { position: relative; display: block; aspect-ratio: 1; overflow: hidden; border-radius: 4px; background: var(--soft); }
+.ig-tile { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 4px; background: var(--soft); }
 .ig-tile img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease, opacity 0.3s ease; }
 .ig-tile:hover img, .ig-tile:focus-visible img { transform: scale(1.04); opacity: 0.9; }
 .ig-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
