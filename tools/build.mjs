@@ -11,6 +11,7 @@ import { SITE, EMAIL, INSTAGRAM, LANGS, PRODUCTS, BANNERS, FAQ_PRODUCTS, GSC_VER
 import SEO from "../content/seo.mjs";
 import { BLOG, POSTS } from "../content/blog-tr.mjs";
 import STORY, { STORY_DATE } from "../content/story.mjs";
+import QUIZ, { SCORES as QUIZ_SCORES, STEPS as QUIZ_STEPS, SENSITIVE as QUIZ_SENSITIVE, TIE_ORDER as QUIZ_TIE } from "../content/quiz.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const LANG_CODES = Object.keys(LANGS);
@@ -27,6 +28,7 @@ function url(lang, key) {
   if (key === "faq") return `${L.prefix}${L.faq}/`;
   if (key === "routine") return `${L.prefix}${L.routine}/`;
   if (key === "story") return `${L.prefix}${STORY[lang].slug}/`;
+  if (key === "quiz") return `${L.prefix}${QUIZ[lang].slug}/`;
   if (key.startsWith("product:")) return `${L.prefix}${L.product}/${key.slice(8)}/`;
   // Blog yalnızca Türkçe.
   if (key === "blog") return `${L.prefix}blog/`;
@@ -281,7 +283,7 @@ ${slides}
         <div class="grid">
 ${PRODUCTS.map((p) => productCard(lang, p)).join("\n")}
         </div>
-        <p class="center-link"><a class="btn btn-outline" href="${url(lang, "routine")}">${esc(T.routineTitle)}</a></p>
+        <p class="center-link"><a class="btn" href="${url(lang, "quiz")}">${esc(QUIZ[lang].cta)}</a> <a class="btn btn-outline" href="${url(lang, "routine")}">${esc(T.routineTitle)}</a></p>
       </div>
     </section>
 
@@ -353,7 +355,7 @@ ${crumbs}
         <ul>${c.ingredients.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
         <h2>${esc(T.usage)}</h2>
         <p>${esc(c.usage)}</p>
-        <p class="pd-links"><a class="btn btn-outline" href="${url(lang, "routine")}">${esc(T.routineCta)}</a> <a class="text-link" href="${url(lang, "faq")}">${esc(T.faqTitle)}</a></p>${(() => {
+        <p class="pd-links"><a class="btn btn-outline" href="${url(lang, "routine")}">${esc(T.routineCta)}</a> <a class="text-link" href="${url(lang, "faq")}">${esc(T.faqTitle)}</a> <a class="text-link" href="${url(lang, "quiz")}">${esc(QUIZ[lang].pdLink)}</a></p>${(() => {
           const posts = lang === "tr" ? postsSorted.filter((b) => b.products.includes(p.id)) : [];
           return posts.length ? `\n        <h2>${esc(BLOG.relatedPosts)}</h2>\n        <ul class="pd-posts">${posts.map((b) => `<li><a href="${url(lang, "post:" + b.slug)}">${esc(b.title)}</a></li>`).join("")}</ul>` : "";
         })()}
@@ -511,6 +513,66 @@ ${helpStrip(lang)}`;
   return layout(lang, "story", { title: S.seoTitle, description: S.description, body, jsonld: [aboutLd, crumbsLd], current: "story" });
 }
 
+/* ---------- "Hangi ürün bana uygun?" testi ---------- */
+function quizPage(lang) {
+  const T = C[lang].ui;
+  const Q = QUIZ[lang];
+  const href = url(lang, "quiz");
+  const { html: crumbs, ld: crumbsLd } = breadcrumb(lang, [{ name: Q.nav, href }]);
+  if (Q.questions.length !== QUIZ_SCORES.length + 1) throw new Error("quiz: question count mismatch in " + lang);
+  const steps = Q.questions.map((qq, i) => `          <div class="quiz-step" role="group" aria-labelledby="quiz-q${i + 1}" data-step="${i}"${i ? " hidden" : ""}>
+            <h2 id="quiz-q${i + 1}" tabindex="-1">${esc(qq.q)}</h2>
+            <div class="quiz-options">
+${qq.a.map((a, j) => `              <button type="button" class="quiz-option" data-q="${i}" data-a="${j}" aria-pressed="false">${esc(a)}</button>`).join("\n")}
+            </div>
+          </div>`).join("\n");
+  const data = {
+    scores: QUIZ_SCORES, steps: QUIZ_STEPS, sensitive: QUIZ_SENSITIVE, tie: QUIZ_TIE, routine: url(lang, "routine"),
+    t: { progress: Q.progress, resultEyebrow: Q.resultEyebrow, match: Q.match, also: Q.also, details: Q.details, routine: Q.routine, retake: Q.retake, retinalNote: Q.retinalNote, sensitiveNote: Q.sensitiveNote, note: Q.note },
+    products: Object.fromEntries(PRODUCTS.map((p) => [p.id, { name: p.name, url: url(lang, "product:" + p.id), img: small(imgs(lang, p)[0], 480), short: C[lang].products[p.id].short, why: Q.why[p.id] }]))
+  };
+  const body = `    <div class="wrap">
+${crumbs}
+    </div>
+    <section class="section page quiz-page">
+      <div class="wrap narrow">
+        <div class="section-head">
+          <p class="eyebrow">${esc(Q.eyebrow)}</p>
+          <h1>${esc(Q.title)}</h1>
+          <p class="lead">${esc(Q.lead)}</p>
+        </div>
+        <div class="quiz" id="quiz" hidden>
+          <div class="quiz-top">
+            <p class="quiz-progress" id="quiz-progress"></p>
+            <div class="quiz-bar" aria-hidden="true"><span id="quiz-bar"></span></div>
+          </div>
+${steps}
+          <button type="button" class="text-link quiz-back" id="quiz-back" hidden>${esc(Q.back)}</button>
+          <div class="quiz-result" id="quiz-result" hidden></div>
+        </div>
+        <noscript><p class="post-note">${esc(Q.noscript)}</p></noscript>
+      </div>
+    </section>
+
+    <section class="section others">
+      <div class="wrap">
+        <div class="section-head"><h2>${esc(T.productsTitle)}</h2></div>
+        <div class="grid">
+${PRODUCTS.map((p) => productCard(lang, p)).join("\n")}
+        </div>
+      </div>
+    </section>
+
+${helpStrip(lang)}
+    <script type="application/json" id="quiz-data">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`;
+  const pageLd = {
+    "@context": "https://schema.org", "@type": "WebPage", "@id": SITE + href + "#page", url: SITE + href,
+    name: Q.title, description: Q.description, inLanguage: lang, publisher: { "@id": ORG_ID }
+  };
+  const extraHead = `\n  <link rel="stylesheet" href="/assets/css/quiz.css?v=${ASSET_VERSION}">\n  <script src="/assets/js/quiz.js?v=${ASSET_VERSION}" defer></script>`;
+  return layout(lang, "quiz", { title: Q.seoTitle, description: Q.description, body, jsonld: [pageLd, crumbsLd], extraHead });
+}
+
 /* ---------- Blog (yalnızca TR) ---------- */
 const MONTHS_TR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
 const dateTr = (d) => { const [y, m, g] = d.split("-").map(Number); return `${g} ${MONTHS_TR[m - 1]} ${y}`; };
@@ -662,12 +724,12 @@ function out(path, html) {
 for (const l of LANG_CODES) {
   const L = LANGS[l];
   if (L.prefix !== "/") { const d = join(ROOT, L.prefix); if (existsSync(d)) rmSync(d, { recursive: true }); }
-  else for (const part of [L.product, L.faq, L.routine, STORY[l].slug, "blog"]) { const d = join(ROOT, part); if (existsSync(d)) rmSync(d, { recursive: true }); }
+  else for (const part of [L.product, L.faq, L.routine, STORY[l].slug, QUIZ[l].slug, "blog"]) { const d = join(ROOT, part); if (existsSync(d)) rmSync(d, { recursive: true }); }
 }
 
 const sitemapUrls = [];
 for (const lang of LANG_CODES) {
-  const pages = [["home", homePage(lang)], ["routine", routinePage(lang)], ["faq", faqPage(lang)], ["story", storyPage(lang)],
+  const pages = [["home", homePage(lang)], ["routine", routinePage(lang)], ["faq", faqPage(lang)], ["story", storyPage(lang)], ["quiz", quizPage(lang)],
     ...PRODUCTS.map((p) => ["product:" + p.id, productPage(lang, p)])];
   for (const [key, html] of pages) {
     out(url(lang, key), html);
