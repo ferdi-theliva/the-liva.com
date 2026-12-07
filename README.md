@@ -47,3 +47,9 @@ The Liva tanıtım sitesi. Saf HTML/CSS/JS, GitHub Pages ile yayınlanır.
 - SSS sorularının ilgili ürün bağlantıları: `content/shared.mjs` içindeki `FAQ_PRODUCTS` (soru sırasıyla).
 
 Önemli: `ai-yz-panel.the-liva.com` DNS kaydı başka bir sistem tarafından kullanılıyor, değiştirmeyin.
+
+## E-posta bülteni (Brevo)
+
+- Form her sayfanın altında, footer'ın üstünde yer alır. Metinler (6 dil, KVKK onay ve aydınlatma notu) `content/newsletter.mjs` içinde.
+- Servis: Brevo ücretsiz plan. Brevo'da form oluşturup (Double opt-in açık) verilen `…sibforms.com/serve/…` adresini `NEWSLETTER.ACTION` alanına yazın ve `node tools/build.mjs` çalıştırın. Adres boşken form gösterilmez.
+- Önizleme için: `NEWSLETTER_ACTION=https://ornek.sibforms.com/serve/TEST node tools/build.mjs` (commit etmeden önce normal üretimi tekrar çalıştırın).

@@ -11,13 +11,14 @@ import { SITE, EMAIL, INSTAGRAM, LANGS, PRODUCTS, BANNERS, FAQ_PRODUCTS, GSC_VER
 import SEO from "../content/seo.mjs";
 import { BLOG, POSTS } from "../content/blog-tr.mjs";
 import STORY, { STORY_DATE } from "../content/story.mjs";
+import NL, { NEWSLETTER } from "../content/newsletter.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const LANG_CODES = Object.keys(LANGS);
 const C = {};
 for (const l of LANG_CODES) C[l] = (await import(`../content/${l}.mjs`)).default;
 
-const ASSET_VERSION = "7";
+const ASSET_VERSION = "8";
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /* ---------- Addresses ---------- */
@@ -159,7 +160,7 @@ ${ld}
 ${body}
   </main>
 
-  <footer class="footer">
+${newsletter(lang)}  <footer class="footer">
     <div class="wrap footer-inner">
       <div class="footer-brand">
         <img src="/assets/img/logo-white.png" alt="The Liva" width="169" height="28" loading="lazy">
@@ -187,6 +188,37 @@ ${PRODUCTS.map((p) => `        <a href="${url(lang, "product:" + p.id)}">${esc(p
   <script src="/assets/js/main.js?v=${ASSET_VERSION}"></script>
 </body>
 </html>
+`;
+}
+
+/* ---------- Newsletter ---------- */
+// Brevo form adresi content/newsletter.mjs içinde. Önizleme için: NEWSLETTER_ACTION=... node tools/build.mjs
+const NL_ACTION = process.env.NEWSLETTER_ACTION || NEWSLETTER.ACTION;
+function newsletter(lang) {
+  if (!NL_ACTION) return "";
+  const N = NL[lang];
+  const msgs = { sending: N.sending, success: N.success, error: N.error, invalid: N.invalid, needConsent: N.needConsent };
+  return `  <section class="newsletter" aria-labelledby="nl-title">
+    <div class="wrap newsletter-inner">
+      <div class="newsletter-text">
+        <p class="eyebrow">${esc(N.eyebrow)}</p>
+        <h2 id="nl-title">${esc(N.title)}</h2>
+        <p>${esc(N.lead)}</p>
+      </div>
+      <form class="nl-form" action="${esc(NL_ACTION)}" method="post" novalidate data-msgs="${esc(JSON.stringify(msgs))}">
+        <div class="nl-row">
+          <label class="sr-only" for="nl-email">${esc(N.label)}</label>
+          <input id="nl-email" type="email" name="EMAIL" autocomplete="email" required placeholder="${esc(N.placeholder)}" dir="ltr">
+          <button class="btn" type="submit">${esc(N.button)}</button>
+        </div>
+        <label class="nl-consent"><input type="checkbox" name="OPT_IN" value="1" required> <span>${esc(N.consent)}</span></label>
+        <details class="nl-privacy"><summary>${esc(N.privacyTitle)}</summary><p>${esc(N.privacy)}</p></details>
+        <input type="text" name="email_address_check" value="" tabindex="-1" autocomplete="off" aria-hidden="true" class="nl-hp">
+        <input type="hidden" name="locale" value="${lang}">
+        <p class="nl-msg" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
 `;
 }
 
