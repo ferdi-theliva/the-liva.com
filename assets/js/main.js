@@ -121,6 +121,33 @@
     restart();
   }
 
+  // E-posta bülteni (Brevo). Form adresi content/newsletter.mjs içinde.
+  var nl = document.querySelector(".nl-form");
+  if (nl && window.fetch && window.FormData) {
+    var M = JSON.parse(nl.getAttribute("data-msgs") || "{}");
+    var msg = nl.querySelector(".nl-msg");
+    var btn = nl.querySelector("button[type=submit]");
+    var show = function (t, cls) { msg.textContent = t; msg.className = "nl-msg" + (cls ? " " + cls : ""); };
+    nl.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var email = nl.querySelector("input[name=EMAIL]");
+      var ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim());
+      if (!ok) { show(M.invalid, "err"); email.focus(); return; }
+      if (!nl.querySelector("input[name=OPT_IN]").checked) { show(M.needConsent, "err"); return; }
+      if (nl.querySelector(".nl-hp").value) return;
+      btn.disabled = true; show(M.sending);
+      var done = function () { nl.classList.add("done"); show(M.success, "ok"); };
+      var fail = function () { btn.disabled = false; show(M.error, "err"); };
+      var target = nl.action + (nl.action.indexOf("?") < 0 ? "?" : "&") + "isAjax=1";
+      fetch(target, { method: "POST", body: new FormData(nl) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { (r.ok && j.success !== false) ? done() : fail(); }); })
+        .catch(function () {
+          // CORS izin vermezse gönderim yine de yapılır, ama yanıt okunamaz.
+          fetch(target, { method: "POST", body: new FormData(nl), mode: "no-cors" }).then(done, fail);
+        });
+    });
+  }
+
   var year = document.getElementById("year");
   if (year) year.textContent = new Date().getFullYear();
 })();
