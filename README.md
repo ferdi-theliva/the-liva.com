@@ -47,3 +47,9 @@ The Liva tanıtım sitesi. Saf HTML/CSS/JS, GitHub Pages ile yayınlanır.
 - SSS sorularının ilgili ürün bağlantıları: `content/shared.mjs` içindeki `FAQ_PRODUCTS` (soru sırasıyla).
 
 Önemli: `ai-yz-panel.the-liva.com` DNS kaydı başka bir sistem tarafından kullanılıyor, değiştirmeyin.
+
+## Müşteri yorumları
+
+- Yorumlar ve Trendyol puanları `content/reviews.mjs` içinde. Ana sayfada her ürünün ilk yorumu, ürün sayfasında o ürünün tüm yorumları ve Trendyol ortalama puanı görünür.
+- Yalnızca gerçek alıcı yorumları eklenir; Türkçe metin Trendyol'daki yazımın aynısıdır, diğer diller çeviridir ("Türkçeden çevrildi" notuyla). Tıbbi iddia içeren yorumlar seçilmez.
+- Puanları güncellerken `RATINGS` ve `RATINGS_DATE` birlikte değiştirilir. Trendyol'a bağlantı verilmez; yorumlar başka siteden alındığı için yapısal veri (Review) eklenmez.

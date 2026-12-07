@@ -11,13 +11,14 @@ import { SITE, EMAIL, INSTAGRAM, LANGS, PRODUCTS, BANNERS, FAQ_PRODUCTS, GSC_VER
 import SEO from "../content/seo.mjs";
 import { BLOG, POSTS } from "../content/blog-tr.mjs";
 import STORY, { STORY_DATE } from "../content/story.mjs";
+import { REVIEWS, RATINGS, RATINGS_DATE, REVIEW_UI } from "../content/reviews.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const LANG_CODES = Object.keys(LANGS);
 const C = {};
 for (const l of LANG_CODES) C[l] = (await import(`../content/${l}.mjs`)).default;
 
-const ASSET_VERSION = "7";
+const ASSET_VERSION = "8";
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /* ---------- Addresses ---------- */
@@ -240,6 +241,76 @@ const organization = {
   contactPoint: { "@type": "ContactPoint", contactType: "customer service", email: EMAIL, availableLanguage: ["tr", "en"] }
 };
 
+/* ---------- Customer reviews ---------- */
+// Metinler content/reviews.mjs içinde. Yorumlar başka siteden (Trendyol) alındığı için yapısal veri eklenmez.
+const fmtLoc = (lang) => `${lang}-u-nu-latn`;
+const fmtMonth = (lang, d) => new Intl.DateTimeFormat(fmtLoc(lang), { month: "long", year: "numeric" }).format(new Date(d + "T12:00:00Z"));
+const fmtRating = (lang, r) => new Intl.NumberFormat(fmtLoc(lang), { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(r);
+const fmtCount = (lang, n) => new Intl.NumberFormat(fmtLoc(lang)).format(n);
+
+function reviewCard(lang, r, withProduct) {
+  const U = REVIEW_UI[lang];
+  const p = byProductId[r.product];
+  const text = lang === "tr" ? r.tr : r[lang];
+  const meta = [r.name ? U.source : "", fmtMonth(lang, r.date)].filter(Boolean).join(" · ");
+  return `          <figure class="review">
+            <blockquote><p>${esc(text)}</p></blockquote>
+            <figcaption>
+              <strong>${esc(r.name || U.anon)}</strong>
+              <span>${esc(meta)}</span>${lang === "tr" ? "" : `\n              <span class="review-tr">${esc(U.translated)}</span>`}${withProduct ? `\n              <a class="review-product" href="${url(lang, "product:" + p.id)}">${esc(p.name)}</a>` : ""}
+            </figcaption>
+          </figure>`;
+}
+
+function ratingLine(lang, id) {
+  const U = REVIEW_UI[lang];
+  const R = RATINGS[id];
+  if (!R) return "";
+  const r = fmtRating(lang, R.rating);
+  return `<p class="rating-line"><span class="stars" role="img" aria-label="${esc(U.stars(r))}" style="--pct:${Math.round((R.rating / 5) * 100)}%"></span> <span>${esc(U.rating(r, fmtCount(lang, R.count)))} <span class="muted">(${esc(U.asOf(fmtMonth(lang, RATINGS_DATE)))})</span></span></p>`;
+}
+
+function reviewsHome(lang) {
+  const U = REVIEW_UI[lang];
+  const picks = PRODUCTS.map((p) => REVIEWS.find((r) => r.product === p.id)).filter(Boolean);
+  if (!picks.length) return "";
+  return `
+
+    <section id="${lang === "tr" ? "yorumlar" : "reviews"}" class="section reviews">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">${esc(U.eyebrow)}</p>
+          <h2>${esc(U.title)}</h2>
+          <p class="lead">${esc(U.lead)}</p>
+        </div>
+        <div class="review-grid">
+${picks.map((r) => reviewCard(lang, r, true)).join("\n")}
+        </div>
+        <p class="review-note">${esc(U.note)}</p>
+      </div>
+    </section>`;
+}
+
+function reviewsProduct(lang, id) {
+  const U = REVIEW_UI[lang];
+  const list = REVIEWS.filter((r) => r.product === id);
+  if (!list.length) return "";
+  return `
+    <section class="section product-reviews" aria-labelledby="reviews-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="reviews-title">${esc(U.productTitle)}</h2>
+          ${ratingLine(lang, id)}
+        </div>
+        <div class="review-grid">
+${list.map((r) => reviewCard(lang, r, false)).join("\n")}
+        </div>
+        <p class="review-note">${esc(U.note)}</p>
+      </div>
+    </section>
+`;
+}
+
 /* ---------- Pages ---------- */
 function homePage(lang) {
   const L = LANGS[lang];
@@ -283,7 +354,7 @@ ${PRODUCTS.map((p) => productCard(lang, p)).join("\n")}
         </div>
         <p class="center-link"><a class="btn btn-outline" href="${url(lang, "routine")}">${esc(T.routineTitle)}</a></p>
       </div>
-    </section>
+    </section>${reviewsHome(lang)}
 
     <section id="${L.anchors.about}" class="section about">
       <div class="wrap about-inner">
@@ -359,7 +430,7 @@ ${crumbs}
         })()}
       </div>
     </article>
-
+${reviewsProduct(lang, p.id)}
     <section class="section others">
       <div class="wrap">
         <div class="section-head"><h2>${esc(T.otherProducts)}</h2></div>
