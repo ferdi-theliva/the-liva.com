@@ -7,7 +7,7 @@
 //      Elle çalıştırmak için: node tools/instagram.mjs && node tools/build.mjs
 // FEED boşsa veya henüz gönderi indirilmediyse bölüm ana sayfada görünmez.
 
-export const FEED = "";
+export const FEED = "https://feeds.behold.so/Df5Qv9dwfTmOTyPVVcl8";
 
 // Gösterilecek en fazla gönderi sayısı (Behold ücretsiz planı 6 gönderi verir).
 export const MAX_POSTS = 6;
