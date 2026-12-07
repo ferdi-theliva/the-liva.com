@@ -35,7 +35,7 @@
   <link rel="manifest" href="/site.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="/assets/css/style.css?v=9">
+  <link rel="stylesheet" href="/assets/css/style.css?v=11">
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Montserrat:wght@500;600&family=DM+Sans:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Montserrat:wght@500;600&family=DM+Sans:wght@400;500&display=swap"></noscript>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://the-liva.com/#organization","name":"The Liva","url":"https://the-liva.com/","logo":{"@type":"ImageObject","url":"https://the-liva.com/assets/img/icons/icon-512.png","width":512,"height":512},"image":"https://the-liva.com/assets/img/og/tr.jpg","description":"Aktif içerikli cilt bakım ürünleri: PDRN ve retinal.","email":"info@the-liva.com","sameAs":["https://www.instagram.com/thelivaturkiye/"],"contactPoint":{"@type":"ContactPoint","contactType":"customer service","email":"info@the-liva.com","availableLanguage":["tr","en"]}}</script>
@@ -58,9 +58,34 @@
         <img src="/assets/img/logo.png" alt="The Liva" width="169" height="28">
       </a>
       <nav aria-label="Main menu" class="nav">
-        <a href="/en/#products" aria-current="page">Products</a>
-        <a href="/en/routine/">Routine</a>
-        <a href="/en/faq/">FAQ</a>
+        <div class="nav-item" data-nav>
+          <button type="button" class="nav-btn is-current" aria-expanded="false" aria-controls="sub-products">Products<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="subnav" id="sub-products">
+            <a href="/en/#products">All products</a>
+            <a href="/en/products/retinal-shot/" aria-current="page">Retinal Shot</a>
+            <a href="/en/products/pdrn-400/">PDRN 400</a>
+            <a href="/en/products/pdrn-ball-serum/">PDRN Dual Bounce Ball Serum</a>
+            <a href="/en/products/pdrn-glow-mist/">PDRN Glow Face Mist</a>
+            <a href="/en/products/pdrn-glow-shot/">PDRN 99% Glow Shot</a>
+            <span class="subnav-sep" role="separator"></span>
+            <a href="/en/product-quiz/">Which product is right for me?</a>
+            <a href="/en/ingredient-glossary/">Ingredient glossary</a>
+          </div>
+        </div>
+        <div class="nav-item" data-nav>
+          <button type="button" class="nav-btn" aria-expanded="false" aria-controls="sub-routine">Routine<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="subnav" id="sub-routine">
+            <a href="/en/routine/">The Liva skincare routine</a>
+            <a href="/en/product-quiz/">Which product is right for me?</a>
+          </div>
+        </div>
+        <div class="nav-item" data-nav>
+          <button type="button" class="nav-btn" aria-expanded="false" aria-controls="sub-faq">FAQ<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="subnav" id="sub-faq">
+            <a href="/en/faq/">Frequently asked questions</a>
+            <a href="/en/ingredient-glossary/">Ingredient glossary</a>
+          </div>
+        </div>
         <a href="/en/our-story/">Our story</a>
         <a href="/en/#contact">Contact</a>
       </nav>
@@ -84,10 +109,10 @@
         <h2>Benefits</h2>
         <ul><li>Supports skin firmness</li><li>Gives a smoother-looking complexion</li><li>Helps reduce the look of fine lines</li><li>Helps even out the look of skin tone</li><li>Supports the skin barrier</li></ul>
         <h2>Key ingredients</h2>
-        <ul><li>Retinal 0.1%: helps renew the skin surface and reduce visible signs of ageing</li><li>Peptide complex: supports skin elasticity</li><li>Panthenol (B5) 1%: provides intense hydration</li><li>Vitamin E: helps protect skin and add radiance</li></ul>
+        <ul><li><a href="/en/ingredient-glossary/#retinal">Retinal 0.1%</a>: helps renew the skin surface and reduce visible signs of ageing</li><li><a href="/en/ingredient-glossary/#peptides">Peptide complex</a>: supports skin elasticity</li><li><a href="/en/ingredient-glossary/#panthenol">Panthenol (B5) 1%</a>: provides intense hydration</li><li><a href="/en/ingredient-glossary/#vitamin-e">Vitamin E</a>: helps protect skin and add radiance</li></ul>
         <h2>How to use</h2>
         <p>Apply to clean skin in the evening. Start 2–3 times a week and increase as your skin tolerates it. Use sunscreen during the day. Results may vary by skin type.</p>
-        <p class="pd-links"><a class="btn btn-outline" href="/en/routine/">See how to add this product to your routine</a> <a class="text-link" href="/en/faq/">Frequently asked questions</a> <a class="text-link" href="/en/product-quiz/">Find the product that suits you</a></p>
+        <p class="pd-links"><a class="btn btn-outline" href="/en/routine/">See how to add this product to your routine</a> <a class="text-link" href="/en/faq/">Frequently asked questions</a> <a class="text-link" href="/en/ingredient-glossary/">Ingredient glossary</a> <a class="text-link" href="/en/product-quiz/">Find the product that suits you</a></p>
       </div>
     </article>
 
@@ -183,6 +208,7 @@
         <a href="/en/#products">Products</a>
         <a href="/en/routine/">Routine</a>
         <a href="/en/faq/">FAQ</a>
+        <a href="/en/ingredient-glossary/">Ingredient glossary</a>
         <a href="/en/our-story/">Our story</a>
         <a href="/en/#contact">Contact</a>
       </nav>
@@ -202,6 +228,7 @@
   </footer>
 
   <script type="application/json" id="lang-suggest">{"tr":{"text":"Bu sayfa Türkçe olarak da mevcut.","go":"Türkçe aç","close":"Kapat","href":"/urun/retinal-shot/"},"de":{"text":"Diese Seite gibt es auch auf Deutsch.","go":"Auf Deutsch öffnen","close":"Schließen","href":"/de/produkte/retinal-shot/"},"pt":{"text":"Esta página também está disponível em português.","go":"Abrir em português","close":"Fechar","href":"/pt/produtos/retinal-shot/"},"ar":{"text":"هذه الصفحة متوفرة أيضًا باللغة العربية.","go":"افتح بالعربية","close":"إغلاق","href":"/ar/products/retinal-shot/"},"ru":{"text":"Эта страница также доступна на русском языке.","go":"Открыть на русском","close":"Закрыть","href":"/ru/products/retinal-shot/"}}</script>
-  <script src="/assets/js/main.js?v=9"></script>
+  <script src="/assets/js/main.js?v=11"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{&quot;token&quot;:&quot;0bf94de35c1e477eb1458bf0f9879b80&quot;}'></script>
 </body>
 </html>

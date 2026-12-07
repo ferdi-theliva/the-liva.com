@@ -33,6 +33,12 @@ The Liva tanıtım sitesi. Saf HTML/CSS/JS, GitHub Pages ile yayınlanır.
 - Metinler `content/story.mjs` içinde (her dil için başlık, menü adı, SEO ve metin). `{p:<ürün-id>}Ad{/p}` yazımı ürün sayfasına bağlantı olur.
 - Adresler: `/hikayemiz/`, `/en/our-story/`, `/de/unsere-geschichte/`, `/pt/nossa-historia/`, `/ar/our-story/`, `/ru/our-story/`. Üst menüde "Hakkımızda" yerine bu sayfa yer alır.
 
+## İçerik sözlüğü
+
+- Metinler `content/glossary.mjs` içinde. `TERMS` maddelerin sırasını, bulundukları ürünleri ve (Türkçe) ilgili blog yazısını; `PRODUCT_TERMS` ürün sayfasındaki "Öne çıkan içerikler" maddelerinin hangi sözlük maddesine bağlanacağını belirler.
+- Adresler: `/icerik-sozlugu/`, `/en/ingredient-glossary/`, `/de/inhaltsstoff-lexikon/`, `/pt/glossario-de-ingredientes/`, `/ar/ingredient-glossary/`, `/ru/ingredient-glossary/`. Altbilgide ve ürün sayfalarında bağlantısı vardır; her madde `#pdrn` gibi bir çapayla açılabilir.
+- Tıbbi iddia yazmayın ("görünümünü destekler, yardımcı olur" gibi ifadeler kullanın).
+
 ## Blog (yalnızca Türkçe)
 
 - Yazılar `content/blog-tr.mjs` içinde. Yeni yazı için `POSTS` listesine bir nesne ekleyin, sonra `node tools/build.mjs`.

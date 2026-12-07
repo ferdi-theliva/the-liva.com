@@ -7,7 +7,12 @@
 import { mkdirSync, writeFileSync, rmSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { SITE, EMAIL, INSTAGRAM, LANGS, PRODUCTS, BANNERS, FAQ_PRODUCTS, GSC_VERIFICATION } from "../content/shared.mjs";
+import { SITE, EMAIL, INSTAGRAM, LANGS, PRODUCTS, BANNERS, FAQ_PRODUCTS, GSC_VERIFICATION, CF_ANALYTICS_TOKEN } from "../content/shared.mjs";
+
+// Cloudflare Web Analytics ölçüm kodu; jeton boşsa hiçbir şey eklenmez.
+const analyticsTag = () => CF_ANALYTICS_TOKEN
+  ? `\n  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${esc(JSON.stringify({ token: CF_ANALYTICS_TOKEN }))}'></script>`
+  : "";
 import SEO from "../content/seo.mjs";
 import { BLOG, POSTS } from "../content/blog-tr.mjs";
 import STORY, { STORY_DATE } from "../content/story.mjs";
@@ -15,13 +20,15 @@ import QUIZ, { SCORES as QUIZ_SCORES, STEPS as QUIZ_STEPS, SENSITIVE as QUIZ_SEN
 import { REVIEWS, RATINGS, RATINGS_DATE, REVIEW_UI } from "../content/reviews.mjs";
 import { INSTAGRAM_UI } from "../content/instagram.mjs";
 import { readFileSync } from "node:fs";
+import GLOSSARY, { TERMS as GLOSSARY_TERMS, PRODUCT_TERMS } from "../content/glossary.mjs";
+import MENU from "../content/menu.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const LANG_CODES = Object.keys(LANGS);
 const C = {};
 for (const l of LANG_CODES) C[l] = (await import(`../content/${l}.mjs`)).default;
 
-const ASSET_VERSION = "9";
+const ASSET_VERSION = "11";
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /* ---------- Addresses ---------- */
@@ -32,6 +39,7 @@ function url(lang, key) {
   if (key === "routine") return `${L.prefix}${L.routine}/`;
   if (key === "story") return `${L.prefix}${STORY[lang].slug}/`;
   if (key === "quiz") return `${L.prefix}${QUIZ[lang].slug}/`;
+  if (key === "glossary") return `${L.prefix}${GLOSSARY[lang].slug}/`;
   if (key.startsWith("product:")) return `${L.prefix}${L.product}/${key.slice(8)}/`;
   // Blog yalnızca Türkçe.
   if (key === "blog") return `${L.prefix}blog/`;
@@ -94,10 +102,33 @@ function layout(lang, key, { title, description, body, jsonld = [], ogImage, ogI
     return `<a href="${pageUrl(l)}" hreflang="${l}" lang="${l}" data-lang="${l}" title="${esc(LANGS[l].name)}"${cur}>${LANGS[l].short}</a>`;
   }).join("");
   const navItem = (href, label, isCurrent) => `<a href="${href}"${isCurrent ? ' aria-current="page"' : ""}>${esc(label)}</a>`;
+  // Açılır alt menü: başlık bir düğmedir, bağlantılar alt menüdedir (dokunmatik ekranda da çalışır).
+  const curKey = current === "product" ? key : current;
+  const subLink = (href, label, k) => `<a href="${href}"${curKey === k ? ' aria-current="page"' : ""}>${esc(label)}</a>`;
+  const SEP = '<span class="subnav-sep" role="separator"></span>';
+  const navGroup = (id, label, groupKeys, links) => {
+    const cur = groupKeys.includes(curKey) || (id === "products" && current === "product");
+    return `<div class="nav-item" data-nav>
+          <button type="button" class="nav-btn${cur ? " is-current" : ""}" aria-expanded="false" aria-controls="sub-${id}">${esc(label)}<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="subnav" id="sub-${id}">
+            ${links.join("\n            ")}
+          </div>
+        </div>`;
+  };
+  const quizLink = subLink(url(lang, "quiz"), QUIZ[lang].title, "quiz");
+  const glossaryLink = subLink(url(lang, "glossary"), GLOSSARY[lang].nav, "glossary");
   const nav = [
-    navItem(homeAnchor(lang, "products"), T.nav.products, current === "product"),
-    navItem(url(lang, "routine"), T.nav.routine, current === "routine"),
-    navItem(url(lang, "faq"), T.nav.faq, current === "faq"),
+    navGroup("products", T.nav.products, [], [
+      subLink(homeAnchor(lang, "products"), MENU[lang].allProducts, null),
+      ...PRODUCTS.map((p) => subLink(url(lang, "product:" + p.id), p.name, "product:" + p.id)),
+      SEP, quizLink, glossaryLink
+    ]),
+    navGroup("routine", T.nav.routine, ["routine"], [
+      subLink(url(lang, "routine"), T.routineTitle, "routine"), quizLink
+    ]),
+    navGroup("faq", T.nav.faq, ["faq", "glossary"], [
+      subLink(url(lang, "faq"), T.faqTitle, "faq"), glossaryLink
+    ]),
     ...(lang === "tr" ? [navItem(url(lang, "blog"), BLOG.title, current === "blog")] : []),
     navItem(url(lang, "story"), STORY[lang].nav, current === "story"),
     navItem(homeAnchor(lang, "contact"), T.nav.contact)
@@ -176,6 +207,7 @@ ${body}
         <a href="${homeAnchor(lang, "products")}">${esc(T.nav.products)}</a>
         <a href="${url(lang, "routine")}">${esc(T.nav.routine)}</a>
         <a href="${url(lang, "faq")}">${esc(T.nav.faq)}</a>${lang === "tr" ? `\n        <a href="${url(lang, "blog")}">${esc(BLOG.title)}</a>` : ""}
+        <a href="${url(lang, "glossary")}">${esc(GLOSSARY[lang].nav)}</a>
         <a href="${url(lang, "story")}">${esc(STORY[lang].nav)}</a>
         <a href="${homeAnchor(lang, "contact")}">${esc(T.nav.contact)}</a>
       </nav>
@@ -191,7 +223,7 @@ ${PRODUCTS.map((p) => `        <a href="${url(lang, "product:" + p.id)}">${esc(p
   </footer>
 
   <script type="application/json" id="lang-suggest">${JSON.stringify(suggest).replace(/</g, "\\u003c")}</script>
-  <script src="/assets/js/main.js?v=${ASSET_VERSION}"></script>
+  <script src="/assets/js/main.js?v=${ASSET_VERSION}"></script>${analyticsTag()}
 </body>
 </html>
 `;
@@ -462,10 +494,10 @@ ${crumbs}
         <h2>${esc(T.benefits)}</h2>
         <ul>${c.benefits.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
         <h2>${esc(T.ingredients)}</h2>
-        <ul>${c.ingredients.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+        <ul>${c.ingredients.map((x, i) => `<li>${ingredientItem(lang, x, (PRODUCT_TERMS[p.id] || [])[i])}</li>`).join("")}</ul>
         <h2>${esc(T.usage)}</h2>
         <p>${esc(c.usage)}</p>
-        <p class="pd-links"><a class="btn btn-outline" href="${url(lang, "routine")}">${esc(T.routineCta)}</a> <a class="text-link" href="${url(lang, "faq")}">${esc(T.faqTitle)}</a> <a class="text-link" href="${url(lang, "quiz")}">${esc(QUIZ[lang].pdLink)}</a></p>${(() => {
+        <p class="pd-links"><a class="btn btn-outline" href="${url(lang, "routine")}">${esc(T.routineCta)}</a> <a class="text-link" href="${url(lang, "faq")}">${esc(T.faqTitle)}</a> <a class="text-link" href="${url(lang, "glossary")}">${esc(GLOSSARY[lang].pdLink)}</a> <a class="text-link" href="${url(lang, "quiz")}">${esc(QUIZ[lang].pdLink)}</a></p>${(() => {
           const posts = lang === "tr" ? postsSorted.filter((b) => b.products.includes(p.id)) : [];
           return posts.length ? `\n        <h2>${esc(BLOG.relatedPosts)}</h2>\n        <ul class="pd-posts">${posts.map((b) => `<li><a href="${url(lang, "post:" + b.slug)}">${esc(b.title)}</a></li>`).join("")}</ul>` : "";
         })()}
@@ -623,6 +655,87 @@ ${helpStrip(lang)}`;
   return layout(lang, "story", { title: S.seoTitle, description: S.description, body, jsonld: [aboutLd, crumbsLd], current: "story" });
 }
 
+/* ---------- İçerik sözlüğü ---------- */
+// Ürün sayfasındaki içerik maddesinin ":" öncesindeki adı, sözlükteki maddeye bağlanır.
+function ingredientItem(lang, text, termId) {
+  if (!termId) return esc(text);
+  if (!GLOSSARY_TERMS.some((t) => t.id === termId)) throw new Error("glossary: unknown term " + termId);
+  const i = text.indexOf(":");
+  if (i < 0) return esc(text);
+  return `<a href="${url(lang, "glossary")}#${termId}">${esc(text.slice(0, i))}</a>${esc(text.slice(i))}`;
+}
+
+function glossaryPage(lang) {
+  const G = GLOSSARY[lang];
+  const href = url(lang, "glossary");
+  const { html: crumbs, ld: crumbsLd } = breadcrumb(lang, [{ name: G.nav, href }]);
+  for (const t of GLOSSARY_TERMS) {
+    if (!G.terms[t.id]) throw new Error(`glossary: missing ${t.id} in ${lang}`);
+    for (const id of t.products) if (!byProductId[id]) throw new Error("glossary: unknown product " + id);
+  }
+  const groups = Object.keys(G.groups);
+  const jump = groups.map((g) => `          <p class="gl-jump-group">${esc(G.groups[g])}</p>
+          <ul>${GLOSSARY_TERMS.filter((t) => t.group === g).map((t) => `<li><a href="#${t.id}">${esc(G.terms[t.id].name)}</a></li>`).join("")}</ul>`).join("\n");
+  const term = (t) => {
+    const x = G.terms[t.id];
+    const post = lang === "tr" && t.post ? POSTS.find((b) => b.slug === t.post) : null;
+    if (lang === "tr" && t.post && !post) throw new Error("glossary: unknown post " + t.post);
+    return `          <article class="gl-term" id="${t.id}">
+            <h3>${esc(x.name)}</h3>
+            <p class="gl-aka">${esc(x.aka)}</p>
+            <h4>${esc(G.what)}</h4>
+            <p>${esc(x.what)}</p>
+            <h4>${esc(G.role)}</h4>
+            <p>${esc(x.role)}</p>${x.tip ? `
+            <p class="gl-tip"><strong>${esc(G.tip)}:</strong> ${esc(x.tip)}</p>` : ""}
+            <p class="gl-products"><span>${esc(G.inProducts)}:</span> ${t.products.map((id) => `<a href="${url(lang, "product:" + id)}">${esc(byProductId[id].name)}</a>`).join(", ")}</p>${post ? `
+            <p class="gl-more"><a class="text-link" href="${url(lang, "post:" + post.slug)}">${esc(G.readMore)}: ${esc(post.title)}</a></p>` : ""}
+          </article>`;
+  };
+  const sections = groups.map((g) => `        <section class="gl-group" aria-labelledby="gl-${g}">
+          <h2 id="gl-${g}">${esc(G.groups[g])}</h2>
+${GLOSSARY_TERMS.filter((t) => t.group === g).map(term).join("\n")}
+        </section>`).join("\n");
+  const body = `    <div class="wrap">
+${crumbs}
+    </div>
+    <section class="section page glossary">
+      <div class="wrap narrow">
+        <div class="section-head">
+          <p class="eyebrow">${esc(G.eyebrow)}</p>
+          <h1>${esc(G.title)}</h1>
+          <p class="lead">${esc(G.lead)}</p>
+        </div>
+        <nav class="gl-jump" aria-label="${esc(G.jump)}">
+${jump}
+        </nav>
+${sections}
+        <p class="gl-note">${esc(G.disclaimer)}</p>
+      </div>
+    </section>
+
+    <section class="section others">
+      <div class="wrap">
+        <div class="section-head"><h2>${esc(C[lang].ui.productsTitle)}</h2></div>
+        <div class="grid">
+${PRODUCTS.map((p) => productCard(lang, p)).join("\n")}
+        </div>
+        <p class="center-link"><a class="btn" href="${url(lang, "quiz")}">${esc(QUIZ[lang].cta)}</a> <a class="btn btn-outline" href="${url(lang, "routine")}">${esc(C[lang].ui.routineTitle)}</a></p>
+      </div>
+    </section>
+
+${helpStrip(lang)}`;
+  const setId = SITE + href + "#terms";
+  const termSetLd = {
+    "@context": "https://schema.org", "@type": "DefinedTermSet", "@id": setId, name: G.title, description: G.description, url: SITE + href, inLanguage: lang,
+    hasDefinedTerm: GLOSSARY_TERMS.map((t) => ({
+      "@type": "DefinedTerm", "@id": SITE + href + "#" + t.id, name: G.terms[t.id].name, alternateName: G.terms[t.id].aka,
+      description: G.terms[t.id].what, url: SITE + href + "#" + t.id, inDefinedTermSet: { "@id": setId }
+    }))
+  };
+  return layout(lang, "glossary", { title: G.seoTitle, description: G.description, body, jsonld: [termSetLd, crumbsLd], current: "glossary" });
+}
+
 /* ---------- "Hangi ürün bana uygun?" testi ---------- */
 function quizPage(lang) {
   const T = C[lang].ui;
@@ -680,7 +793,7 @@ ${helpStrip(lang)}
     name: Q.title, description: Q.description, inLanguage: lang, publisher: { "@id": ORG_ID }
   };
   const extraHead = `\n  <link rel="stylesheet" href="/assets/css/quiz.css?v=${ASSET_VERSION}">\n  <script src="/assets/js/quiz.js?v=${ASSET_VERSION}" defer></script>`;
-  return layout(lang, "quiz", { title: Q.seoTitle, description: Q.description, body, jsonld: [pageLd, crumbsLd], extraHead });
+  return layout(lang, "quiz", { title: Q.seoTitle, description: Q.description, body, jsonld: [pageLd, crumbsLd], extraHead, current: "quiz" });
 }
 
 /* ---------- Blog (yalnızca TR) ---------- */
@@ -815,7 +928,7 @@ function notFoundPage() {
     <p>${esc(C.tr.ui.notFoundText)}</p>
     <p lang="en" class="muted">${esc(C.en.ui.notFoundTitle)}. ${esc(C.en.ui.notFoundText)}</p>
     <nav class="notfound-links" aria-label="Language">${links}</nav>
-  </main>
+  </main>${analyticsTag()}
 </body>
 </html>
 `;
@@ -834,12 +947,12 @@ function out(path, html) {
 for (const l of LANG_CODES) {
   const L = LANGS[l];
   if (L.prefix !== "/") { const d = join(ROOT, L.prefix); if (existsSync(d)) rmSync(d, { recursive: true }); }
-  else for (const part of [L.product, L.faq, L.routine, STORY[l].slug, QUIZ[l].slug, "blog"]) { const d = join(ROOT, part); if (existsSync(d)) rmSync(d, { recursive: true }); }
+  else for (const part of [L.product, L.faq, L.routine, STORY[l].slug, QUIZ[l].slug, GLOSSARY[l].slug, "blog"]) { const d = join(ROOT, part); if (existsSync(d)) rmSync(d, { recursive: true }); }
 }
 
 const sitemapUrls = [];
 for (const lang of LANG_CODES) {
-  const pages = [["home", homePage(lang)], ["routine", routinePage(lang)], ["faq", faqPage(lang)], ["story", storyPage(lang)], ["quiz", quizPage(lang)],
+  const pages = [["home", homePage(lang)], ["routine", routinePage(lang)], ["faq", faqPage(lang)], ["story", storyPage(lang)], ["quiz", quizPage(lang)], ["glossary", glossaryPage(lang)],
     ...PRODUCTS.map((p) => ["product:" + p.id, productPage(lang, p)])];
   for (const [key, html] of pages) {
     out(url(lang, key), html);

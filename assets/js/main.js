@@ -50,6 +50,37 @@
     document.body.insertBefore(bar, document.body.firstChild.nextSibling);
   })();
 
+  /* ---------- Header dropdown menus ---------- */
+  (function () {
+    var btns = document.querySelectorAll(".nav-btn");
+    if (!btns.length) return;
+    var closeAll = function (except) {
+      Array.prototype.forEach.call(btns, function (b) { if (b !== except) b.setAttribute("aria-expanded", "false"); });
+    };
+    Array.prototype.forEach.call(btns, function (b) {
+      b.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var open = b.getAttribute("aria-expanded") === "true";
+        closeAll(b);
+        b.setAttribute("aria-expanded", open ? "false" : "true");
+      });
+    });
+    document.addEventListener("click", function (e) {
+      if (!e.target.closest || !e.target.closest(".subnav")) closeAll();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      var open = document.querySelector('.nav-btn[aria-expanded="true"]');
+      if (open) { closeAll(); open.focus(); }
+    });
+    document.addEventListener("focusin", function (e) {
+      if (!e.target.closest || !e.target.closest(".nav-item")) closeAll();
+    });
+    // Mobilde menü yatay kayınca açık panel yerinde kalmasın.
+    var nav = document.querySelector(".nav");
+    if (nav) nav.addEventListener("scroll", function () { closeAll(); }, { passive: true });
+  })();
+
   /* ---------- Product gallery ---------- */
   var main = document.getElementById("pd-main");
   if (main) {

@@ -27,8 +27,8 @@
   <meta property="og:locale:alternate" content="de_DE">
   <meta property="og:locale:alternate" content="pt_BR">
   <meta property="og:locale:alternate" content="ru_RU">
-  <link rel="stylesheet" href="/assets/css/quiz.css?v=9">
-  <script src="/assets/js/quiz.js?v=9" defer></script>
+  <link rel="stylesheet" href="/assets/css/quiz.css?v=11">
+  <script src="/assets/js/quiz.js?v=11" defer></script>
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#1d1b19">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -37,7 +37,7 @@
   <link rel="manifest" href="/site.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="/assets/css/style.css?v=9">
+  <link rel="stylesheet" href="/assets/css/style.css?v=11">
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Montserrat:wght@500;600&family=DM+Sans:wght@400;500&family=Noto+Sans+Arabic:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Montserrat:wght@500;600&family=DM+Sans:wght@400;500&family=Noto+Sans+Arabic:wght@400;500;600&display=swap"></noscript>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://the-liva.com/#organization","name":"The Liva","url":"https://the-liva.com/","logo":{"@type":"ImageObject","url":"https://the-liva.com/assets/img/icons/icon-512.png","width":512,"height":512},"image":"https://the-liva.com/assets/img/og/tr.jpg","description":"Aktif içerikli cilt bakım ürünleri: PDRN ve retinal.","email":"info@the-liva.com","sameAs":["https://www.instagram.com/thelivaturkiye/"],"contactPoint":{"@type":"ContactPoint","contactType":"customer service","email":"info@the-liva.com","availableLanguage":["tr","en"]}}</script>
@@ -60,9 +60,34 @@
         <img src="/assets/img/logo.png" alt="The Liva" width="169" height="28">
       </a>
       <nav aria-label="القائمة الرئيسية" class="nav">
-        <a href="/ar/#products">المنتجات</a>
-        <a href="/ar/routine/">الروتين</a>
-        <a href="/ar/faq/">الأسئلة الشائعة</a>
+        <div class="nav-item" data-nav>
+          <button type="button" class="nav-btn" aria-expanded="false" aria-controls="sub-products">المنتجات<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="subnav" id="sub-products">
+            <a href="/ar/#products">جميع المنتجات</a>
+            <a href="/ar/products/retinal-shot/">Retinal Shot</a>
+            <a href="/ar/products/pdrn-400/">PDRN 400</a>
+            <a href="/ar/products/pdrn-ball-serum/">PDRN Dual Bounce Ball Serum</a>
+            <a href="/ar/products/pdrn-glow-mist/">PDRN Glow Face Mist</a>
+            <a href="/ar/products/pdrn-glow-shot/">PDRN 99% Glow Shot</a>
+            <span class="subnav-sep" role="separator"></span>
+            <a href="/ar/product-quiz/" aria-current="page">أي منتج يناسبني؟</a>
+            <a href="/ar/ingredient-glossary/">قاموس المكوّنات</a>
+          </div>
+        </div>
+        <div class="nav-item" data-nav>
+          <button type="button" class="nav-btn" aria-expanded="false" aria-controls="sub-routine">الروتين<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="subnav" id="sub-routine">
+            <a href="/ar/routine/">روتين العناية من The Liva</a>
+            <a href="/ar/product-quiz/" aria-current="page">أي منتج يناسبني؟</a>
+          </div>
+        </div>
+        <div class="nav-item" data-nav>
+          <button type="button" class="nav-btn" aria-expanded="false" aria-controls="sub-faq">الأسئلة الشائعة<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="subnav" id="sub-faq">
+            <a href="/ar/faq/">الأسئلة الشائعة</a>
+            <a href="/ar/ingredient-glossary/">قاموس المكوّنات</a>
+          </div>
+        </div>
         <a href="/ar/our-story/">قصتنا</a>
         <a href="/ar/#contact">تواصل معنا</a>
       </nav>
@@ -200,6 +225,7 @@
         <a href="/ar/#products">المنتجات</a>
         <a href="/ar/routine/">الروتين</a>
         <a href="/ar/faq/">الأسئلة الشائعة</a>
+        <a href="/ar/ingredient-glossary/">قاموس المكوّنات</a>
         <a href="/ar/our-story/">قصتنا</a>
         <a href="/ar/#contact">تواصل معنا</a>
       </nav>
@@ -219,6 +245,7 @@
   </footer>
 
   <script type="application/json" id="lang-suggest">{"tr":{"text":"Bu sayfa Türkçe olarak da mevcut.","go":"Türkçe aç","close":"Kapat","href":"/hangi-urun-bana-uygun/"},"en":{"text":"This page is also available in English.","go":"Open in English","close":"Close","href":"/en/product-quiz/"},"de":{"text":"Diese Seite gibt es auch auf Deutsch.","go":"Auf Deutsch öffnen","close":"Schließen","href":"/de/produkt-test/"},"pt":{"text":"Esta página também está disponível em português.","go":"Abrir em português","close":"Fechar","href":"/pt/qual-produto/"},"ru":{"text":"Эта страница также доступна на русском языке.","go":"Открыть на русском","close":"Закрыть","href":"/ru/product-quiz/"}}</script>
-  <script src="/assets/js/main.js?v=9"></script>
+  <script src="/assets/js/main.js?v=11"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{&quot;token&quot;:&quot;0bf94de35c1e477eb1458bf0f9879b80&quot;}'></script>
 </body>
 </html>

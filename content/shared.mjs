@@ -43,3 +43,8 @@ export const FAQ_PRODUCTS = [null, "pdrn-400", "retinal-shot", "retinal-shot", "
 // <meta name="google-site-verification" content="..."> etiketinin content değeri.
 // Boş bırakılırsa etiket eklenmez.
 export const GSC_VERIFICATION = "";
+
+// Cloudflare Web Analytics (ücretsiz, çerezsiz ziyaretçi istatistiği) site jetonu (token).
+// Cloudflare panelinde Analytics & Logs > Web Analytics > Add a site adımında verilen
+// kod parçasındaki {"token": "..."} değeri. Boş bırakılırsa istatistik kodu eklenmez.
+export const CF_ANALYTICS_TOKEN = "0bf94de35c1e477eb1458bf0f9879b80";
