@@ -7,7 +7,12 @@
 import { mkdirSync, writeFileSync, rmSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { SITE, EMAIL, INSTAGRAM, LANGS, PRODUCTS, BANNERS, FAQ_PRODUCTS, GSC_VERIFICATION } from "../content/shared.mjs";
+import { SITE, EMAIL, INSTAGRAM, LANGS, PRODUCTS, BANNERS, FAQ_PRODUCTS, GSC_VERIFICATION, CF_ANALYTICS_TOKEN } from "../content/shared.mjs";
+
+// Cloudflare Web Analytics ölçüm kodu; jeton boşsa hiçbir şey eklenmez.
+const analyticsTag = () => CF_ANALYTICS_TOKEN
+  ? `\n  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${esc(JSON.stringify({ token: CF_ANALYTICS_TOKEN }))}'></script>`
+  : "";
 import SEO from "../content/seo.mjs";
 import { BLOG, POSTS } from "../content/blog-tr.mjs";
 import STORY, { STORY_DATE } from "../content/story.mjs";
@@ -187,7 +192,7 @@ ${PRODUCTS.map((p) => `        <a href="${url(lang, "product:" + p.id)}">${esc(p
   </footer>
 
   <script type="application/json" id="lang-suggest">${JSON.stringify(suggest).replace(/</g, "\\u003c")}</script>
-  <script src="/assets/js/main.js?v=${ASSET_VERSION}"></script>
+  <script src="/assets/js/main.js?v=${ASSET_VERSION}"></script>${analyticsTag()}
 </body>
 </html>
 `;
@@ -776,7 +781,7 @@ function notFoundPage() {
     <p>${esc(C.tr.ui.notFoundText)}</p>
     <p lang="en" class="muted">${esc(C.en.ui.notFoundTitle)}. ${esc(C.en.ui.notFoundText)}</p>
     <nav class="notfound-links" aria-label="Language">${links}</nav>
-  </main>
+  </main>${analyticsTag()}
 </body>
 </html>
 `;
