@@ -10,13 +10,14 @@ import { fileURLToPath } from "node:url";
 import { SITE, EMAIL, INSTAGRAM, LANGS, PRODUCTS, BANNERS, FAQ_PRODUCTS, GSC_VERIFICATION } from "../content/shared.mjs";
 import SEO from "../content/seo.mjs";
 import { BLOG, POSTS } from "../content/blog-tr.mjs";
+import STORY, { STORY_DATE } from "../content/story.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const LANG_CODES = Object.keys(LANGS);
 const C = {};
 for (const l of LANG_CODES) C[l] = (await import(`../content/${l}.mjs`)).default;
 
-const ASSET_VERSION = "6";
+const ASSET_VERSION = "7";
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /* ---------- Addresses ---------- */
@@ -25,6 +26,7 @@ function url(lang, key) {
   if (key === "home") return L.prefix;
   if (key === "faq") return `${L.prefix}${L.faq}/`;
   if (key === "routine") return `${L.prefix}${L.routine}/`;
+  if (key === "story") return `${L.prefix}${STORY[lang].slug}/`;
   if (key.startsWith("product:")) return `${L.prefix}${L.product}/${key.slice(8)}/`;
   // Blog yalnızca Türkçe.
   if (key === "blog") return `${L.prefix}blog/`;
@@ -90,7 +92,7 @@ function layout(lang, key, { title, description, body, jsonld = [], ogImage, ogI
     navItem(url(lang, "routine"), T.nav.routine, current === "routine"),
     navItem(url(lang, "faq"), T.nav.faq, current === "faq"),
     ...(lang === "tr" ? [navItem(url(lang, "blog"), BLOG.title, current === "blog")] : []),
-    navItem(homeAnchor(lang, "about"), T.nav.about),
+    navItem(url(lang, "story"), STORY[lang].nav, current === "story"),
     navItem(homeAnchor(lang, "contact"), T.nav.contact)
   ].join("\n        ");
   const suggest = {};
@@ -167,7 +169,7 @@ ${body}
         <a href="${homeAnchor(lang, "products")}">${esc(T.nav.products)}</a>
         <a href="${url(lang, "routine")}">${esc(T.nav.routine)}</a>
         <a href="${url(lang, "faq")}">${esc(T.nav.faq)}</a>${lang === "tr" ? `\n        <a href="${url(lang, "blog")}">${esc(BLOG.title)}</a>` : ""}
-        <a href="${homeAnchor(lang, "about")}">${esc(T.nav.about)}</a>
+        <a href="${url(lang, "story")}">${esc(STORY[lang].nav)}</a>
         <a href="${homeAnchor(lang, "contact")}">${esc(T.nav.contact)}</a>
       </nav>
       <nav aria-label="${esc(T.nav.products)}" class="footer-nav footer-products">
@@ -295,6 +297,7 @@ ${PRODUCTS.map((p) => productCard(lang, p)).join("\n")}
           <ul class="checks">
 ${T.aboutList.map((x) => `            <li>${esc(x)}</li>`).join("\n")}
           </ul>
+          <p class="about-cta"><a class="btn btn-outline" href="${url(lang, "story")}">${esc(STORY[lang].cta)}</a></p>
         </div>
       </div>
     </section>
@@ -466,6 +469,48 @@ ${helpStrip(lang)}`;
   return layout(lang, "routine", { title: SEO[lang].routine?.title || `${T.routineTitle} | The Liva`, description: T.routineMeta, body, jsonld: [crumbsLd], current: "routine" });
 }
 
+function storyPage(lang) {
+  const T = C[lang].ui;
+  const S = STORY[lang];
+  const href = url(lang, "story");
+  const { html: crumbs, ld: crumbsLd } = breadcrumb(lang, [{ name: S.nav, href }]);
+  const text = S.body.trim().replace(/\{p:([a-z0-9-]+)\}(.*?)\{\/p\}/g, (_, id, name) => {
+    if (!byProductId[id]) throw new Error("story: unknown product " + id);
+    return `<a href="${url(lang, "product:" + id)}">${name}</a>`;
+  });
+  const body = `    <div class="wrap">
+${crumbs}
+    </div>
+    <article class="section page post story">
+      <div class="wrap narrow">
+        <header class="post-head">
+          <p class="eyebrow">${esc(T.aboutEyebrow)}</p>
+          <h1>${esc(S.title)}</h1>
+        </header>
+        <div class="post-body">
+${text}
+        </div>
+      </div>
+    </article>
+
+    <section class="section others">
+      <div class="wrap">
+        <div class="section-head"><h2>${esc(T.productsTitle)}</h2></div>
+        <div class="grid">
+${PRODUCTS.map((p) => productCard(lang, p)).join("\n")}
+        </div>
+        <p class="center-link"><a class="btn btn-outline" href="${url(lang, "routine")}">${esc(T.routineTitle)}</a></p>
+      </div>
+    </section>
+
+${helpStrip(lang)}`;
+  const aboutLd = {
+    "@context": "https://schema.org", "@type": "AboutPage", "@id": SITE + href + "#page", url: SITE + href,
+    name: S.title, description: S.description, inLanguage: lang, about: { "@id": ORG_ID }, mainEntity: { "@id": ORG_ID }
+  };
+  return layout(lang, "story", { title: S.seoTitle, description: S.description, body, jsonld: [aboutLd, crumbsLd], current: "story" });
+}
+
 /* ---------- Blog (yalnızca TR) ---------- */
 const MONTHS_TR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
 const dateTr = (d) => { const [y, m, g] = d.split("-").map(Number); return `${g} ${MONTHS_TR[m - 1]} ${y}`; };
@@ -617,12 +662,12 @@ function out(path, html) {
 for (const l of LANG_CODES) {
   const L = LANGS[l];
   if (L.prefix !== "/") { const d = join(ROOT, L.prefix); if (existsSync(d)) rmSync(d, { recursive: true }); }
-  else for (const part of [L.product, L.faq, L.routine, "blog"]) { const d = join(ROOT, part); if (existsSync(d)) rmSync(d, { recursive: true }); }
+  else for (const part of [L.product, L.faq, L.routine, STORY[l].slug, "blog"]) { const d = join(ROOT, part); if (existsSync(d)) rmSync(d, { recursive: true }); }
 }
 
 const sitemapUrls = [];
 for (const lang of LANG_CODES) {
-  const pages = [["home", homePage(lang)], ["routine", routinePage(lang)], ["faq", faqPage(lang)],
+  const pages = [["home", homePage(lang)], ["routine", routinePage(lang)], ["faq", faqPage(lang)], ["story", storyPage(lang)],
     ...PRODUCTS.map((p) => ["product:" + p.id, productPage(lang, p)])];
   for (const [key, html] of pages) {
     out(url(lang, key), html);
