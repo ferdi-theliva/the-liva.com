@@ -401,3 +401,28 @@ body:has(.lang-suggest) { padding-bottom: 56px; }
   .review-grid, .reviews .review-grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 82%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; margin: 0 -24px; padding-inline: 24px; scroll-padding-inline: 24px; }
   .review { scroll-snap-align: start; }
 }
+
+/* İçerik sözlüğü */
+.pd-info ul li a { color: var(--accent-dark); font-weight: 500; }
+.gl-jump { margin: 36px 0 8px; padding: 20px 24px; background: var(--soft); border-radius: 16px; }
+.gl-jump-group { margin: 0 0 8px; font: 600 12px/1.2 Montserrat, sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.gl-jump ul { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.gl-jump ul:last-child { margin-bottom: 0; }
+.gl-jump a { display: inline-block; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-size: 14px; text-decoration: none; }
+.gl-jump a:hover { border-color: var(--accent); color: var(--accent-dark); }
+.gl-group > h2 { font-size: clamp(1.6rem, 3vw, 2rem); margin: 48px 0 8px; }
+.gl-term { padding: 28px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 88px; }
+.gl-term:target { background: linear-gradient(90deg, var(--sage), transparent); padding-inline: 16px; margin-inline: -16px; border-radius: 12px; }
+.gl-term h3 { font-family: Fraunces, Georgia, serif; font-weight: 400; font-size: 1.5rem; line-height: 1.2; margin: 0; }
+.gl-aka { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+.gl-term h4 { margin: 18px 0 4px; font: 600 12px/1.2 Montserrat, sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+.gl-term p { margin: 0; color: #3d3832; max-width: 70ch; }
+.gl-term .gl-tip { margin-top: 14px; padding: 12px 16px; background: var(--soft); border-radius: 12px; font-size: 15px; }
+.gl-term .gl-products { margin-top: 14px; font-size: 15px; }
+.gl-products span { color: var(--muted); }
+.gl-products a { color: var(--accent-dark); font-weight: 500; }
+.gl-term .gl-more { margin-top: 8px; font-size: 15px; }
+.gl-note { margin: 32px 0 0; color: var(--muted); font-size: 14px; }
+html:lang(ru) .gl-term h3 { font-family: Lora, Georgia, serif; }
+[dir="rtl"] .gl-term h3 { font-family: "Noto Sans Arabic", system-ui, sans-serif; font-weight: 500; }
+[dir="rtl"] .gl-term:target { background: linear-gradient(270deg, var(--sage), transparent); }
