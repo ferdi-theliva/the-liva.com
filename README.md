@@ -53,3 +53,9 @@ The Liva tanıtım sitesi. Saf HTML/CSS/JS, GitHub Pages ile yayınlanır.
 - 5 soruluk test; metinler ve puanlar `content/quiz.mjs` içinde (`SCORES`: her seçeneğin ürünlere verdiği puan, son soru kaç ürün önerileceğini belirler). Çalışan kod `assets/js/quiz.js`, stil `assets/css/quiz.css` (yalnızca test sayfasında yüklenir).
 - Adresler: `/hangi-urun-bana-uygun/`, `/en/product-quiz/`, `/de/produkt-test/`, `/pt/qual-produto/`, `/ar/product-quiz/`, `/ru/product-quiz/`. Ana sayfadaki ürünler bölümünden ve her ürün sayfasından bağlantı verilir.
 - Sonuçta Retinal Shot önerilirse kullanım/hamilelik notu, hassas cilt seçilirse deneme notu, her zaman "tıbbi değerlendirme değildir" notu gösterilir.
+
+## Müşteri yorumları
+
+- Yorumlar ve Trendyol puanları `content/reviews.mjs` içinde. Ana sayfada her ürünün ilk yorumu, ürün sayfasında o ürünün tüm yorumları ve Trendyol ortalama puanı görünür.
+- Yalnızca gerçek alıcı yorumları eklenir; Türkçe metin Trendyol'daki yazımın aynısıdır, diğer diller çeviridir ("Türkçeden çevrildi" notuyla). Tıbbi iddia içeren yorumlar seçilmez.
+- Puanları güncellerken `RATINGS` ve `RATINGS_DATE` birlikte değiştirilir. Trendyol'a bağlantı verilmez; yorumlar başka siteden alındığı için yapısal veri (Review) eklenmez.
