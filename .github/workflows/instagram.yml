@@ -1,0 +1,50 @@
+# Instagram gönderilerini her gün Behold JSON feed'inden indirir ve siteyi yeniden üretir.
+# FEED adresi content/instagram.mjs içindedir; boşsa hiçbir şey değişmez.
+name: Instagram gönderilerini güncelle
+
+on:
+  schedule:
+    - cron: "17 4 * * *" # her gün 07:17 (Türkiye saati)
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: instagram
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Gönderileri indir
+        run: node tools/instagram.mjs
+      - name: Siteyi üret
+        run: node tools/build.mjs
+      - name: Değişiklik varsa kaydet
+        id: commit
+        run: |
+          git add -A content/instagram.json assets/img/instagram
+          git add -A -- '*.html' sitemap.xml robots.txt
+          if git diff --cached --quiet; then
+            echo "Değişiklik yok."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Instagram gönderileri güncellendi"
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: GitHub Pages yayınını başlat
+        if: steps.commit.outputs.changed == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds"

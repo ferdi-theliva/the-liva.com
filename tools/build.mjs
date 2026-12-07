@@ -13,13 +13,15 @@ import { BLOG, POSTS } from "../content/blog-tr.mjs";
 import STORY, { STORY_DATE } from "../content/story.mjs";
 import QUIZ, { SCORES as QUIZ_SCORES, STEPS as QUIZ_STEPS, SENSITIVE as QUIZ_SENSITIVE, TIE_ORDER as QUIZ_TIE } from "../content/quiz.mjs";
 import { REVIEWS, RATINGS, RATINGS_DATE, REVIEW_UI } from "../content/reviews.mjs";
+import { INSTAGRAM_UI } from "../content/instagram.mjs";
+import { readFileSync } from "node:fs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const LANG_CODES = Object.keys(LANGS);
 const C = {};
 for (const l of LANG_CODES) C[l] = (await import(`../content/${l}.mjs`)).default;
 
-const ASSET_VERSION = "8";
+const ASSET_VERSION = "9";
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /* ---------- Addresses ---------- */
@@ -49,6 +51,8 @@ const ICON = {
   prev: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   next: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   sun: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  play: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg>',
+  album: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="7" y="7" width="13" height="13" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/></svg>',
   moon: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>'
 };
 
@@ -313,6 +317,41 @@ ${list.map((r) => reviewCard(lang, r, false)).join("\n")}
 `;
 }
 
+/* ---------- Instagram ---------- */
+// Gönderiler tools/instagram.mjs ile content/instagram.json dosyasına indirilir. Liste boşsa bölüm gösterilmez.
+const IG_POSTS = (() => {
+  try { return JSON.parse(readFileSync(join(ROOT, "content/instagram.json"), "utf8")); } catch { return []; }
+})();
+const IG_HANDLE = "@" + INSTAGRAM.replace(/\/+$/, "").split("/").pop();
+
+function instagramHome(lang) {
+  if (!IG_POSTS.length) return "";
+  const U = INSTAGRAM_UI[lang];
+  const tiles = IG_POSTS.map((p) => {
+    const set = p.img700 ? ` srcset="${p.img} 400w, ${p.img700} 700w" sizes="(max-width: 760px) 50vw, (max-width: 1100px) 33vw, 200px"` : "";
+    const label = `${U.open}${p.caption ? ": " + p.caption : ""}`;
+    const badge = p.type === "video" ? `<span class="ig-badge" aria-hidden="true">${ICON.play}</span>` : p.type === "album" ? `<span class="ig-badge" aria-hidden="true">${ICON.album}</span>` : "";
+    return `          <a class="ig-tile" href="${esc(p.url)}" target="_blank" rel="noopener" aria-label="${esc(label)}">
+            <img src="${esc(p.img)}"${set} alt="" loading="lazy" width="400" height="400">${badge}
+          </a>`;
+  }).join("\n");
+  return `
+
+    <section id="instagram" class="section instagram">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">${esc(U.eyebrow)}</p>
+          <h2>${esc(U.title)}</h2>
+          <p class="lead">${esc(U.lead)}</p>
+        </div>
+        <div class="ig-grid">
+${tiles}
+        </div>
+        <p class="center-link"><a class="btn btn-outline ig-follow" href="${INSTAGRAM}" target="_blank" rel="noopener">${ICON.instagram}<span>${esc(U.follow)}</span> <span class="ig-handle" dir="ltr">${IG_HANDLE}</span></a></p>
+      </div>
+    </section>`;
+}
+
 /* ---------- Pages ---------- */
 function homePage(lang) {
   const L = LANGS[lang];
@@ -356,7 +395,7 @@ ${PRODUCTS.map((p) => productCard(lang, p)).join("\n")}
         </div>
         <p class="center-link"><a class="btn" href="${url(lang, "quiz")}">${esc(QUIZ[lang].cta)}</a> <a class="btn btn-outline" href="${url(lang, "routine")}">${esc(T.routineTitle)}</a></p>
       </div>
-    </section>${reviewsHome(lang)}
+    </section>${reviewsHome(lang)}${instagramHome(lang)}
 
     <section id="${L.anchors.about}" class="section about">
       <div class="wrap about-inner">
