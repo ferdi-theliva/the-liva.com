@@ -482,3 +482,17 @@ body:has(.lang-suggest) { padding-bottom: 56px; }
 html:lang(ru) .gl-term h3 { font-family: Lora, Georgia, serif; }
 [dir="rtl"] .gl-term h3 { font-family: "Noto Sans Arabic", system-ui, sans-serif; font-weight: 500; }
 [dir="rtl"] .gl-term:target { background: linear-gradient(270deg, var(--sage), transparent); }
+
+/* Satın al */
+.buy { margin-top: 28px; padding: 20px 22px; background: var(--soft); border-radius: 4px; }
+.buy-price { margin: 0 0 4px; font-size: 26px; }
+.buy-price small { font-size: 13px; color: #6b645b; }
+.pd-info .buy .buy-btn { margin-top: 12px; width: 100%; max-width: 320px; }
+.buy-note { margin: 12px 0 0; font-size: 13px; color: #6b645b; }
+.buy-note a { color: inherit; }
+
+/* Yasal sayfalar ve altbilgi bağlantıları */
+.footer-legal { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; }
+.footer-legal a { color: inherit; }
+.legal-date { font-size: 13px; color: #6b645b; }
+.legal-links { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 40px; }

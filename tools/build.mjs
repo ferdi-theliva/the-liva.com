@@ -22,13 +22,14 @@ import { INSTAGRAM_UI } from "../content/instagram.mjs";
 import { readFileSync } from "node:fs";
 import GLOSSARY, { TERMS as GLOSSARY_TERMS, PRODUCT_TERMS } from "../content/glossary.mjs";
 import MENU from "../content/menu.mjs";
+import { BUY_LINKS, PRICES, SELLER, SHIP_DAYS, LEGAL, LEGAL_LANGS, LEGAL_NAV, LEGAL_DATE, SHOP_UI } from "../content/shop.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const LANG_CODES = Object.keys(LANGS);
 const C = {};
 for (const l of LANG_CODES) C[l] = (await import(`../content/${l}.mjs`)).default;
 
-const ASSET_VERSION = "11";
+const ASSET_VERSION = "12";
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /* ---------- Addresses ---------- */
@@ -40,6 +41,11 @@ function url(lang, key) {
   if (key === "story") return `${L.prefix}${STORY[lang].slug}/`;
   if (key === "quiz") return `${L.prefix}${QUIZ[lang].slug}/`;
   if (key === "glossary") return `${L.prefix}${GLOSSARY[lang].slug}/`;
+  if (key.startsWith("legal:")) {
+    // Yasal sayfalar yalnızca TR ve EN; diğer diller İngilizce sürüme gider.
+    const l = LEGAL_LANGS.includes(lang) ? lang : "en";
+    return `${LANGS[l].prefix}${LEGAL[l].pages[key.slice(6)].slug}/`;
+  }
   if (key.startsWith("product:")) return `${L.prefix}${L.product}/${key.slice(8)}/`;
   // Blog yalnızca Türkçe.
   if (key === "blog") return `${L.prefix}blog/`;
@@ -219,7 +225,9 @@ ${PRODUCTS.map((p) => `        <a href="${url(lang, "product:" + p.id)}">${esc(p
         <a href="${INSTAGRAM}" target="_blank" rel="noopener" dir="ltr">@thelivaturkiye</a>
       </div>
     </div>
-    <div class="wrap footer-bottom">© <span id="year">2026</span> The Liva. ${esc(T.rights)}</div>
+    <div class="wrap footer-bottom">© <span id="year">2026</span> The Liva. ${esc(T.rights)}
+      <nav class="footer-legal" aria-label="${esc(SHOP_UI[lang].legal)}">${LEGAL_KEYS.map((k) => `<a href="${url(lang, "legal:" + k)}">${esc(legalNav(lang, k))}</a>`).join("")}</nav>
+    </div>
   </footer>
 
   <script type="application/json" id="lang-suggest">${JSON.stringify(suggest).replace(/</g, "\\u003c")}</script>
@@ -490,7 +498,7 @@ ${crumbs}
       <div class="pd-info">
         <p class="eyebrow">${esc(c.short)}</p>
         <h1>${esc(p.name)}</h1>
-        <p class="pd-tagline">${esc(c.tagline)}</p>
+        <p class="pd-tagline">${esc(c.tagline)}</p>${buyBox(lang, p)}
         <h2>${esc(T.benefits)}</h2>
         <ul>${c.benefits.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
         <h2>${esc(T.ingredients)}</h2>
@@ -519,13 +527,68 @@ ${helpStrip(lang)}`;
     "@context": "https://schema.org", "@type": "Product", "@id": SITE + url(lang, "product:" + p.id) + "#product",
     name: p.name, description: S.description || c.tagline, category: c.short.split(" · ")[0],
     image: pimgs.slice(0, 4).map((i) => SITE + i), url: SITE + url(lang, "product:" + p.id),
-    brand: { "@type": "Brand", name: "The Liva" }, manufacturer: { "@id": ORG_ID }
+    brand: { "@type": "Brand", name: "The Liva" }, manufacturer: { "@id": ORG_ID },
+    ...(BUY_LINKS[p.id] && PRICES[p.id] ? { offers: {
+      "@type": "Offer", url: SITE + url(lang, "product:" + p.id), price: String(PRICES[p.id]), priceCurrency: "TRY",
+      availability: "https://schema.org/InStock", itemCondition: "https://schema.org/NewCondition",
+      seller: { "@id": ORG_ID },
+      shippingDetails: { "@type": "OfferShippingDetails", shippingRate: { "@type": "MonetaryAmount", value: "0", currency: "TRY" }, shippingDestination: { "@type": "DefinedRegion", addressCountry: "TR" } },
+      hasMerchantReturnPolicy: { "@type": "MerchantReturnPolicy", applicableCountry: "TR", returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow", merchantReturnDays: 14, returnMethod: "https://schema.org/ReturnByMail", merchantReturnLink: SITE + url(lang, "legal:returns") }
+    } } : {})
   };
   return layout(lang, "product:" + p.id, {
     title: S.title || `${p.name}: ${c.short.split(" · ")[0]} | The Liva`,
     description: S.description || `${c.tagline} ${c.benefits.slice(0, 2).join(", ")}.`.slice(0, 300),
     body, jsonld: [productLd, crumbsLd], ogImage: SITE + pimgs[0], ogImageAlt: mainAlt, ogType: "product", current: "product"
   });
+}
+
+/* ---------- Satış ve yasal sayfalar ---------- */
+const LEGAL_KEYS = ["sales", "returns", "privacy"];
+const legalNav = (lang, k) => (LEGAL[lang] ? LEGAL[lang].pages[k].nav : LEGAL_NAV[lang][k]);
+const priceText = (lang, n) => new Intl.NumberFormat(lang === "tr" ? "tr-TR" : lang, { style: "currency", currency: "TRY", minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(n);
+
+// Ürün sayfasında fiyat ve "Satın al" düğmesi; iyzico bağlantısı yoksa hiçbir şey eklenmez.
+function buyBox(lang, p) {
+  const link = BUY_LINKS[p.id];
+  if (!link) return "";
+  const U = SHOP_UI[lang];
+  return `
+        <div class="buy">
+          <p class="buy-price"><span class="sr-only">${esc(U.price)}: </span><strong>${esc(priceText(lang, PRICES[p.id]))}</strong> <small>${esc(U.vat)}</small></p>
+          <a class="btn buy-btn" href="${esc(link)}" target="_blank" rel="noopener">${esc(U.buy)}</a>
+          <p class="buy-note">${esc(U.ship)} · ${esc(U.secure)} <a href="${url(lang, "legal:returns")}">${esc(legalNav(lang, "returns"))}</a></p>
+        </div>`;
+}
+
+function legalPage(lang, k) {
+  const T = C[lang].ui;
+  const L = LEGAL[lang];
+  const P = L.pages[k];
+  const href = url(lang, "legal:" + k);
+  const { html: crumbs, ld: crumbsLd } = breadcrumb(lang, [{ name: P.title, href }]);
+  const contact = [SELLER.phone && (lang === "tr" ? "Telefon: " : "Phone: ") + SELLER.phone, (lang === "tr" ? "E-posta: " : "Email: ") + SELLER.email].filter(Boolean).join(" · ");
+  const shipping = lang === "tr"
+    ? (SHIP_DAYS ? `Siparişler, ödeme onayından sonra ${SHIP_DAYS} iş günü içinde kargoya verilir. ` : "") + "Teslimat süresi, siparişin onaylandığı tarihten itibaren yasal üst sınır olan 30 günü aşamaz."
+    : (SHIP_DAYS ? `Orders are handed to the courier within ${SHIP_DAYS} business days of payment confirmation. ` : "") + "Delivery will not exceed the legal maximum of 30 days from order confirmation.";
+  const fill = { seller: esc(SELLER.name), address: esc(SELLER.address), taxNo: esc(SELLER.taxNo), email: `<a href="mailto:${SELLER.email}">${SELLER.email}</a>`, contact: contact.replace(SELLER.email, `<a href="mailto:${SELLER.email}">${SELLER.email}</a>`), shipping, returnsUrl: url(lang, "legal:returns") };
+  const text = P.body.trim().replace(/\{(\w+)\}/g, (m, n) => { if (!(n in fill)) throw new Error("legal: unknown " + n); return fill[n]; });
+  const body = `    <div class="wrap">
+${crumbs}
+    </div>
+    <article class="section page post legal">
+      <div class="wrap narrow">
+        <header class="post-head">
+          <h1>${esc(P.title)}</h1>
+          <p class="legal-date">${esc(L.note)}: <time datetime="${LEGAL_DATE}">${new Date(LEGAL_DATE).toLocaleDateString(lang === "tr" ? "tr-TR" : "en-GB", { day: "numeric", month: "long", year: "numeric" })}</time></p>
+        </header>
+        <div class="post-body">
+${text}
+        </div>
+        <nav class="legal-links" aria-label="${esc(SHOP_UI[lang].legal)}">${LEGAL_KEYS.filter((x) => x !== k).map((x) => `<a class="text-link" href="${url(lang, "legal:" + x)}">${esc(L.pages[x].title)}</a>`).join(" ")}</nav>
+      </div>
+    </article>`;
+  return layout(lang, "legal:" + k, { title: `${P.title} | The Liva`, description: P.description, body, jsonld: [crumbsLd], langs: LEGAL_LANGS });
 }
 
 function faqPage(lang) {
@@ -947,7 +1010,7 @@ function out(path, html) {
 for (const l of LANG_CODES) {
   const L = LANGS[l];
   if (L.prefix !== "/") { const d = join(ROOT, L.prefix); if (existsSync(d)) rmSync(d, { recursive: true }); }
-  else for (const part of [L.product, L.faq, L.routine, STORY[l].slug, QUIZ[l].slug, GLOSSARY[l].slug, "blog"]) { const d = join(ROOT, part); if (existsSync(d)) rmSync(d, { recursive: true }); }
+  else for (const part of [L.product, L.faq, L.routine, STORY[l].slug, QUIZ[l].slug, GLOSSARY[l].slug, "blog", ...Object.values(LEGAL[l].pages).map((x) => x.slug)]) { const d = join(ROOT, part); if (existsSync(d)) rmSync(d, { recursive: true }); }
 }
 
 const sitemapUrls = [];
@@ -960,6 +1023,9 @@ for (const lang of LANG_CODES) {
   }
 }
 out("/404.html", notFoundPage());
+
+// Yasal sayfalar: yalnızca TR ve EN.
+for (const lang of LEGAL_LANGS) for (const k of LEGAL_KEYS) out(url(lang, "legal:" + k), legalPage(lang, k));
 
 // Blog: yalnızca Türkçe; sitemap'te tek dil olarak yer alır.
 out(url("tr", "blog"), blogIndexPage());
@@ -974,6 +1040,12 @@ ${sitemapUrls.flatMap((key) => LANG_CODES.map((lang) => `  <url>
     <lastmod>${today}</lastmod>
 ${LANG_CODES.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${SITE}${url(l, key)}"/>`).join("\n")}
     <xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${url("tr", key)}"/>
+  </url>`)).join("\n")}
+${LEGAL_KEYS.flatMap((k) => LEGAL_LANGS.map((lang) => `  <url>
+    <loc>${SITE}${url(lang, "legal:" + k)}</loc>
+    <lastmod>${LEGAL_DATE}</lastmod>
+${LEGAL_LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${SITE}${url(l, "legal:" + k)}"/>`).join("\n")}
+    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${url("tr", "legal:" + k)}"/>
   </url>`)).join("\n")}
 ${blogUrls.map(([key, mod]) => `  <url>
     <loc>${SITE}${url("tr", key)}</loc>
