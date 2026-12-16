@@ -1,0 +1,42 @@
+# The Liva
+
+> The Liva is a skincare brand making cruelty-free products powered by active ingredients such as retinal, PDRN and peptides. This site introduces the brand and its five products, with guides on ingredients and routines. It is available in Turkish (main language), English, German, Portuguese, Arabic and Russian.
+
+Each formula focuses on one skin need, such as hydration, firmness or radiance. Products are cosmetics: the information on this site is for general skincare guidance and is not medical advice.
+
+## Products
+
+- [Retinal Shot](https://the-liva.com/en/products/retinal-shot/): Firming night cream · 30 ml. A retinal night treatment for smoother, firmer and more even-looking skin.
+- [PDRN 400](https://the-liva.com/en/products/pdrn-400/): Intensive moisturizing cream · 30 ml. Hydration, repair and a radiant look in one step. With Phyto PDRN Panax 400,000 ppm.
+- [PDRN Dual Bounce Ball Serum](https://the-liva.com/en/products/pdrn-ball-serum/): Dual-phase capsule serum · 30 ml. Hydration, elasticity and glow in one. A more radiant, plumper look with every drop.
+- [PDRN Glow Face Mist](https://the-liva.com/en/products/pdrn-glow-mist/): Bi-phase face mist · 120 ml. Instant glow in one spritz. Its bi-phase formula helps give skin deep hydration, a radiant look and a silky feel.
+- [PDRN 99% Glow Shot](https://the-liva.com/en/products/pdrn-glow-shot/): Glow ampoule serum · box of 5 · 15 ml. Intensive care · glow · a renewed look. Concentrated care in hygienic single-use ampoules.
+
+## Guides
+
+- [The Liva skincare routine](https://the-liva.com/en/routine/): morning and evening order for using the five products together
+- [Frequently asked questions](https://the-liva.com/en/faq/): usage, sensitive skin, pregnancy, combining products
+- [Ingredient glossary](https://the-liva.com/en/ingredient-glossary/): plain-language explanations of PDRN, retinal, peptides, panthenol, hyaluronic acid and formula terms
+- [Which product is right for me?](https://the-liva.com/en/product-quiz/): five-question product finder
+- [The Story of THE LIVA](https://the-liva.com/en/our-story/): how and why the brand was founded
+
+## Blog
+
+- [What is retinal and how do you use it?](https://the-liva.com/en/blog/what-is-retinal-how-to-use-it/): What is retinal (retinaldehyde), what does it do in skincare, and how often should you use a retinal cream? A step-by-step guide for beginners.
+- [What is PDRN? What does PDRN do in skincare?](https://the-liva.com/en/blog/what-is-pdrn/): What is PDRN (polydeoxyribonucleotide), where does it come from and what does Sodium DNA mean? Learn how PDRN serums, creams and ampoules are used.
+- [Retinal vs retinol: what is the difference?](https://the-liva.com/en/blog/retinal-vs-retinol/): What is the difference between retinal and retinol, which one is stronger and which is right for you? How retinoids convert in the skin and how to choose.
+- [How to use PDRN and retinal together](https://the-liva.com/en/blog/pdrn-and-retinal-together/): Can you use PDRN and retinal in the same routine, and in what order? A sample morning and evening skincare routine, plus what to keep in mind.
+
+## Contact
+
+- Email: info@the-liva.com
+- Instagram: https://www.instagram.com/thelivaturkiye/
+
+## Optional
+
+- [Türkçe ana sayfa (Turkish home page)](https://the-liva.com/)
+- [Retinal nedir, nasıl kullanılır? (Türkçe)](https://the-liva.com/blog/retinal-nedir-nasil-kullanilir/)
+- [PDRN nedir? Cilt bakımında PDRN ne işe yarar? (Türkçe)](https://the-liva.com/blog/pdrn-nedir/)
+- [Retinal ile retinol arasındaki fark nedir? (Türkçe)](https://the-liva.com/blog/retinal-ve-retinol-farki/)
+- [PDRN ve retinal birlikte nasıl kullanılır? (Türkçe)](https://the-liva.com/blog/pdrn-ve-retinal-birlikte-kullanimi/)
+- [Sitemap](https://the-liva.com/sitemap.xml): every page in every language
