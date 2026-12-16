@@ -39,13 +39,16 @@ The Liva tanıtım sitesi. Saf HTML/CSS/JS, GitHub Pages ile yayınlanır.
 - Adresler: `/icerik-sozlugu/`, `/en/ingredient-glossary/`, `/de/inhaltsstoff-lexikon/`, `/pt/glossario-de-ingredientes/`, `/ar/ingredient-glossary/`, `/ru/ingredient-glossary/`. Altbilgide ve ürün sayfalarında bağlantısı vardır; her madde `#pdrn` gibi bir çapayla açılabilir.
 - Tıbbi iddia yazmayın ("görünümünü destekler, yardımcı olur" gibi ifadeler kullanın).
 
-## Blog (yalnızca Türkçe)
+## Blog (Türkçe ve İngilizce)
 
-- Yazılar `content/blog-tr.mjs` içinde. Yeni yazı için `POSTS` listesine bir nesne ekleyin, sonra `node tools/build.mjs`.
-- Adresler: `/blog/` ve `/blog/<slug>/`. Yazılar sitemap'e, ilgili ürün sayfalarına ("İlgili yazılar") ve menüye otomatik eklenir; her yazıda BlogPosting (Article) yapısal verisi vardır.
+- Türkçe yazılar `content/blog-tr.mjs`, İngilizce yazılar `content/blog-en.mjs` içinde. Yeni yazı için `POSTS` listesine bir nesne ekleyin, sonra `node tools/build.mjs`.
+- İngilizce yazının `id` alanı, karşılığı olan Türkçe yazının slug'ıdır; iki sürüm hreflang ile bu kimlikle eşleşir. Diğer dillerde blog yoktur (`tools/build.mjs` içindeki `BLOGS`).
+- Adresler: `/blog/<slug>/` ve `/en/blog/<slug>/`. Yazılar sitemap'e, ilgili ürün sayfalarına ("İlgili yazılar") ve menüye otomatik eklenir; her yazıda BlogPosting (Article) yapısal verisi vardır.
 - Kozmetik mevzuatı: "tedavi eder, iyileştirir" gibi tıbbi iddialar yerine "görünümünü destekler, yardımcı olur" kullanın.
 
 ## SEO
+
+- `llms.txt` (yapay zekâ asistanları için site özeti) `node tools/build.mjs` ile içerikten üretilir; elle düzenlemeyin.
 
 - Sayfa başlıkları ve meta açıklamaları: `content/seo.mjs` (başlık ~60, açıklama ~155 karakter). Burada olmayan sayfa otomatik başlık alır.
 - Google Search Console: `content/shared.mjs` içindeki `GSC_VERIFICATION` değerine Search Console'un verdiği doğrulama kodunu yazın, sonra `node tools/build.mjs`.

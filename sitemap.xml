@@ -729,21 +729,71 @@
   <url>
     <loc>https://the-liva.com/blog/</loc>
     <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://the-liva.com/blog/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-liva.com/en/blog/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-liva.com/blog/"/>
   </url>
   <url>
     <loc>https://the-liva.com/blog/retinal-nedir-nasil-kullanilir/</loc>
     <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://the-liva.com/blog/retinal-nedir-nasil-kullanilir/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-liva.com/en/blog/what-is-retinal-how-to-use-it/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-liva.com/blog/retinal-nedir-nasil-kullanilir/"/>
   </url>
   <url>
     <loc>https://the-liva.com/blog/pdrn-nedir/</loc>
     <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://the-liva.com/blog/pdrn-nedir/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-liva.com/en/blog/what-is-pdrn/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-liva.com/blog/pdrn-nedir/"/>
   </url>
   <url>
     <loc>https://the-liva.com/blog/retinal-ve-retinol-farki/</loc>
     <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://the-liva.com/blog/retinal-ve-retinol-farki/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-liva.com/en/blog/retinal-vs-retinol/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-liva.com/blog/retinal-ve-retinol-farki/"/>
   </url>
   <url>
     <loc>https://the-liva.com/blog/pdrn-ve-retinal-birlikte-kullanimi/</loc>
     <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://the-liva.com/blog/pdrn-ve-retinal-birlikte-kullanimi/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-liva.com/en/blog/pdrn-and-retinal-together/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-liva.com/blog/pdrn-ve-retinal-birlikte-kullanimi/"/>
+  </url>
+  <url>
+    <loc>https://the-liva.com/en/blog/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://the-liva.com/blog/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-liva.com/en/blog/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-liva.com/blog/"/>
+  </url>
+  <url>
+    <loc>https://the-liva.com/en/blog/what-is-retinal-how-to-use-it/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://the-liva.com/blog/retinal-nedir-nasil-kullanilir/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-liva.com/en/blog/what-is-retinal-how-to-use-it/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-liva.com/blog/retinal-nedir-nasil-kullanilir/"/>
+  </url>
+  <url>
+    <loc>https://the-liva.com/en/blog/what-is-pdrn/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://the-liva.com/blog/pdrn-nedir/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-liva.com/en/blog/what-is-pdrn/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-liva.com/blog/pdrn-nedir/"/>
+  </url>
+  <url>
+    <loc>https://the-liva.com/en/blog/retinal-vs-retinol/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://the-liva.com/blog/retinal-ve-retinol-farki/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-liva.com/en/blog/retinal-vs-retinol/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-liva.com/blog/retinal-ve-retinol-farki/"/>
+  </url>
+  <url>
+    <loc>https://the-liva.com/en/blog/pdrn-and-retinal-together/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://the-liva.com/blog/pdrn-ve-retinal-birlikte-kullanimi/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://the-liva.com/en/blog/pdrn-and-retinal-together/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://the-liva.com/blog/pdrn-ve-retinal-birlikte-kullanimi/"/>
   </url>
 </urlset>
