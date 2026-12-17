@@ -3,6 +3,10 @@
 export const SITE = "https://the-liva.com";
 export const EMAIL = "info@the-liva.com";
 export const INSTAGRAM = "https://www.instagram.com/thelivaturkiye/";
+// Yalnızca yapısal veride (Organization.sameAs) kullanılır; sayfada görünür link olarak gösterilmez.
+export const TRENDYOL_STORE = "https://www.trendyol.com/magaza/the-liva-m-1016938";
+// Markanın sahibi olan şirketin resmi unvanı (yapısal veride legalName).
+export const LEGAL_NAME = "VİVASCO GIDA TİCARET A.Ş.";
 
 // Dil sırası, dil menüsündeki sıradır. TR ana dildir (kök adres).
 // Adres parçaları (slug) her dil için ayrı tanımlanır.
