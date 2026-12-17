@@ -7,7 +7,7 @@
 import { mkdirSync, writeFileSync, rmSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { SITE, EMAIL, INSTAGRAM, LANGS, PRODUCTS, BANNERS, FAQ_PRODUCTS, GSC_VERIFICATION, CF_ANALYTICS_TOKEN } from "../content/shared.mjs";
+import { SITE, EMAIL, INSTAGRAM, TRENDYOL_STORE, LEGAL_NAME, LANGS, PRODUCTS, BANNERS, FAQ_PRODUCTS, GSC_VERIFICATION, CF_ANALYTICS_TOKEN } from "../content/shared.mjs";
 
 // Cloudflare Web Analytics ölçüm kodu; jeton boşsa hiçbir şey eklenmez.
 const analyticsTag = () => CF_ANALYTICS_TOKEN
@@ -290,11 +290,18 @@ function breadcrumb(lang, items) {
 }
 
 const ORG_ID = SITE + "/#organization";
+const BRAND_ID = SITE + "/#brand";
+const LOGO = { "@type": "ImageObject", "@id": SITE + "/#logo", url: SITE + "/assets/img/icons/icon-512.png", width: 512, height: 512, caption: "The Liva" };
+// Google'ın marka bilgi kutusu için: marka adı, logo ve resmi hesaplar (sameAs) tek bir varlıkta toplanır.
+// Trendyol mağazası yalnızca burada, yapısal veride yer alır.
 const organization = {
-  "@context": "https://schema.org", "@type": "Organization", "@id": ORG_ID, name: "The Liva", url: SITE + "/",
-  logo: { "@type": "ImageObject", url: SITE + "/assets/img/icons/icon-512.png", width: 512, height: 512 },
-  image: SITE + "/assets/img/og/tr.jpg", description: "Aktif içerikli cilt bakım ürünleri: PDRN ve retinal.",
-  email: EMAIL, sameAs: [INSTAGRAM],
+  "@context": "https://schema.org", "@type": "Organization", "@id": ORG_ID, name: "The Liva",
+  alternateName: ["THE LIVA", "The Liva Türkiye", "the-liva.com"], legalName: LEGAL_NAME, url: SITE + "/",
+  logo: LOGO, image: SITE + "/assets/img/og/tr.jpg",
+  description: "The Liva, retinal, PDRN ve peptit gibi aktif içeriklerle cilt bakım ürünleri geliştiren bir Türk kozmetik markasıdır.",
+  email: EMAIL, sameAs: [INSTAGRAM, TRENDYOL_STORE],
+  brand: { "@type": "Brand", "@id": BRAND_ID, name: "The Liva", logo: { "@id": SITE + "/#logo" }, url: SITE + "/" },
+  areaServed: "TR",
   contactPoint: { "@type": "ContactPoint", contactType: "customer service", email: EMAIL, availableLanguage: ["tr", "en"] }
 };
 
@@ -538,7 +545,7 @@ ${helpStrip(lang)}`;
     "@context": "https://schema.org", "@type": "Product", "@id": SITE + url(lang, "product:" + p.id) + "#product",
     name: p.name, description: S.description || c.tagline, category: c.short.split(" · ")[0],
     image: pimgs.slice(0, 4).map((i) => SITE + i), url: SITE + url(lang, "product:" + p.id),
-    brand: { "@type": "Brand", name: "The Liva" }, manufacturer: { "@id": ORG_ID }
+    brand: { "@type": "Brand", "@id": BRAND_ID, name: "The Liva" }, manufacturer: { "@id": ORG_ID }
   };
   return layout(lang, "product:" + p.id, {
     title: S.title || `${p.name}: ${c.short.split(" · ")[0]} | The Liva`,
